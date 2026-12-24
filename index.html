@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-crt="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miro: Launcher</title>
+<meta name="description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop and Curmudgeon, all in one place.">
+<meta name="theme-color" content="#031207">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Miro: Launcher">
+<meta property="og:description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop and Curmudgeon, all in one place.">
+<meta property="og:url" content="https://mirohanna94.github.io/miro/">
+<meta property="og:image" content="https://mirohanna94.github.io/miro/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Miro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="miro-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="miro-180.png">
+<style>
+/* Same world as Root: a monochrome CRT terminal, green or amber. Six still tiles, two across, three down. */
+@font-face{font-family:"VT323";src:url("vt323.woff2") format("woff2");font-display:swap}
+:root{color-scheme:dark;--fg:#4dff88;--dim:#23a352;--bg:#031207;
+  --tint:color-mix(in srgb,var(--fg) 13%,transparent);--mono:"VT323",ui-monospace,Menlo,Consolas,monospace}
+:root[data-crt="amber"]{--fg:#ffb83d;--dim:#a8741d;--bg:#130b02}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:20px;line-height:1.15;display:flex;flex-direction:column;overflow:hidden;
+  text-shadow:0 0 6px color-mix(in srgb,var(--fg) 55%,transparent);-webkit-text-size-adjust:100%;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);animation:flick 5s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}47%{opacity:.86}49%{opacity:1}82%{opacity:.92}84%{opacity:1}}
+/* a faint grid on the glass, and one glowing line that keeps descending behind everything */
+body{background-image:linear-gradient(color-mix(in srgb,var(--fg) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 5%,transparent) 1px,transparent 1px);background-size:26px 26px}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:22vh;z-index:0;pointer-events:none;transform:translateY(-100%);
+  background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--fg) 7%,transparent) 55%,color-mix(in srgb,var(--fg) 24%,transparent) 97%,color-mix(in srgb,var(--fg) 85%,#fff) 99.2%,transparent 100%);
+  animation:descend 2.6s linear infinite}
+@keyframes descend{from{transform:translateY(-100%)}to{transform:translateY(560%)}}
+header,main,footer{position:relative;z-index:1}
+#sub span:first-child::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 16px;font-size:17px;color:var(--dim);text-transform:uppercase;border-top:2px solid var(--dim)}
+footer #clock{text-align:right}
+footer #stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#snd{font-size:19px;padding:9px 18px 11px;color:var(--fg)}
+#snd[aria-pressed="true"]{color:var(--dim)}
+.tile{animation:power .5s steps(5) both}
+@keyframes power{0%{opacity:0;transform:scaleY(.04)}40%{opacity:1;transform:scaleY(.04)}70%{opacity:.5;transform:none}85%{opacity:1}92%{opacity:.6}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}body::after{display:none}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-shadow:inherit;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px dashed var(--fg);outline-offset:2px}
+[hidden]{display:none!important}
+
+header{padding:10px 16px 6px;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#name{font-size:58px;line-height:.9;letter-spacing:.12em;font-weight:400;white-space:pre}
+#name span{display:inline-block;width:.62em;text-align:center}
+#name span.off{color:var(--dim);text-shadow:none}
+.hbtn{font-size:18px;padding:6px 0 6px 10px}
+#acro{font-size:18px;color:var(--dim);white-space:nowrap;overflow:hidden;min-height:1.15em;margin-top:2px}
+#sub{font-size:19px;color:var(--dim);display:flex;justify-content:space-between;gap:10px}
+#menu{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 2px}
+.btn{font-size:18px;border:2px solid var(--dim);border-radius:4px;padding:5px 10px;color:var(--dim)}
+#note{font-size:17px;color:var(--dim);min-height:1em}
+
+main{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;container-type:size}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{height:calc((100cqh - 20px)/3);min-height:138px;border:2px solid var(--fg);border-radius:4px;display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  background:var(--tint);box-shadow:0 0 14px -6px var(--fg),inset 0 0 22px -12px var(--fg)}
+.tile .go{flex:1;min-height:0;display:flex;text-decoration:none;position:relative;overflow:hidden}
+/* on tap, one glowing line runs down behind the icon, then the project opens */
+.tile .go::before,.tile .go::after{content:"";position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none}
+.tile .go::before{height:55%;transform:translateY(-100%);
+  background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--fg) 14%,transparent) 40%,color-mix(in srgb,var(--fg) 62%,transparent) 100%)}
+.tile .go::after{height:5px;margin-top:-5px;background:#fff;
+  box-shadow:0 0 6px 2px var(--fg),0 0 26px 8px var(--fg),0 0 60px 16px color-mix(in srgb,var(--fg) 60%,transparent)}
+.tile.run .go::before{opacity:1;animation:trail .62s cubic-bezier(.45,.05,.55,.95) forwards}
+.tile.run .go::after{opacity:1;animation:line .62s cubic-bezier(.45,.05,.55,.95) forwards}
+.tile.run{box-shadow:0 0 26px -2px var(--fg),inset 0 0 34px -8px var(--fg)}
+@keyframes trail{from{transform:translateY(-100%)}to{transform:translateY(90%)}}
+@keyframes line{from{top:0}to{top:calc(100% + 8px)}}
+@media (prefers-reduced-motion:reduce){.tile.run .go::before,.tile.run .go::after{animation:none;opacity:0}}
+.tile .go:active{background:color-mix(in srgb,var(--fg) 22%,transparent)}
+.tile:active{transform:scale(.97)}
+.tile svg{flex:1;min-height:0;width:100%;padding:10px 12px 6px;filter:drop-shadow(0 0 5px var(--fg));position:relative;z-index:1}
+.tile .lab{display:flex;align-items:stretch;background:var(--fg);color:var(--bg);text-shadow:none;font-size:19px;line-height:1.05}
+.tile .lab a{flex:1;min-width:0;padding:4px 4px 5px 8px;text-decoration:none;text-transform:uppercase;overflow-wrap:anywhere}
+.tile .lab button{padding:4px 8px 5px;border-left:2px solid var(--bg);font-size:17px;white-space:nowrap}
+.tile .lab button:active{background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top"><h1 id="name" aria-label="Miro">MIRO</h1><span><button class="hbtn" id="refresh" type="button">[refresh]</button><button class="hbtn" id="menu-open" type="button" aria-expanded="false">[menu]</button></span></div>
+  <div id="acro" aria-live="off">&nbsp;</div>
+  <div id="sub"><span>&gt; Launcher</span><span id="count"></span></div>
+  <div id="menu" hidden>
+    <button class="btn" id="crt" type="button">[amber]</button>
+    <button class="btn" id="share-all" type="button">[ share this launcher ]</button>
+  </div>
+  <div id="note" aria-live="polite"></div>
+</header>
+
+<main><div id="grid"></div></main>
+
+<footer><span id="stat">Sys OK</span><button id="snd" type="button" aria-pressed="false">[mute]</button><span id="clock"></span></footer>
+
+<script>
+/* ---------- pixel icons: 16 x 12 bitmaps ---------- */
+const W=16,H=12;
+const B=s=>{const r=s.trim().split("\n").map(x=>x.trim().padEnd(W,".").slice(0,W));while(r.length<H)r.push(".".repeat(W));return r.slice(0,H)};
+const ICONS={
+root:B(`
+.##############.
+.......##.......
+.......##.......
+....#..##.......
+....##.##...#...
+.....####..##...
+.......#####....
+.......##.......
+.....####.......
+....##.##.......
+...##..##.......
+.......#........`),
+crate:B(`
+....##..........
+....##.##..##...
+.##.##.##..##...
+.##.##.##..##...
+################
+#..............#
+#.############.#
+#..............#
+#.############.#
+#..............#
+################
+................`),
+mortar:B(`
+............##..
+...........##...
+..........##....
+.........##.....
+.##############.
+.##############.
+..############..
+..############..
+...##########...
+....########....
+......####......
+....########....`),
+capsule:B(`
+................
+................
+....#########...
+..#######....#..
+.########.....#.
+.########.....#.
+.########.....#.
+.########.....#.
+..#######....#..
+....#########...
+................
+................`),
+martini:B(`
+............#...
+.##############.
+..#.......##.#..
+...#......##.#..
+....########....
+.....######.....
+......####......
+.......##.......
+.......##.......
+.......##.......
+.....######.....
+....########....`),
+umbrella:B(`
+.......##.......
+.....######.....
+...##########...
+.##############.
+.#..#..##..#..#.
+.......##.......
+.......##.......
+.......##.......
+.......##.......
+.......##..#....
+.......##..#....
+........###.....`)
+};
+const NS="http://www.w3.org/2000/svg";
+function iconSvg(name){
+  const b=ICONS[name],svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("shape-rendering","crispEdges");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","currentColor");
+  b.forEach((row,y)=>{for(let x=0;x<W;x++){if(row[x]!=="#")continue;let e=x;while(e<W&&row[e]==="#")e++;
+    const r=document.createElementNS(NS,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",e-x);r.setAttribute("height",1);svg.append(r);x=e}});
+  return svg;
+}
+
+/* ---------- the projects ---------- */
+const HERE=new URL(".",location.href);
+const PROJECTS=[
+  {name:"Root",icon:"root",url:"https://mirohanna94.github.io/Root/",blurb:"A daily routine terminal."},
+  {name:"Crate",icon:"crate",url:"https://mirohanna94.github.io/The-crate/#flow",blurb:"A record collection to flip through."},
+  {name:"Pharmacy Update",icon:"mortar",url:"https://mirohanna94.github.io/Pharmacy-Update/",blurb:"New studies and guidelines, weekly."},
+  {name:"Chill Pill",icon:"capsule",url:"https://mirohanna94.github.io/Over-the-Counter/",blurb:"A pharmacy shift game."},
+  {name:"Barhop",icon:"martini",url:"https://barhop.abed-ef.workers.dev/",blurb:"Cocktails, mapped."},
+  {name:"Curmudgeon",icon:"umbrella",url:"https://mirohanna94.github.io/Curmudgeon/",blurb:"One old man, one umbrella, too many kids."}
+];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let noteTimer=null;
+const note=t=>{$("note").textContent=t||"";clearTimeout(noteTimer);if(t)noteTimer=setTimeout(()=>{$("note").textContent=""},3500)};
+
+/* ---------- sound: small synthesized terminal noises, made here, no files. Phones only allow sound
+   after the first touch, and an iPhone's silent switch mutes it. ---------- */
+let AC=null,soundOn=true;
+try{soundOn=localStorage.getItem("miro.sound")!=="off"}catch(e){}
+function ac(){
+  if(!soundOn)return null;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}
+  return AC;
+}
+function tone(type,f0,f1,dur,vol,delay){
+  const a=ac();if(!a)return;
+  const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();
+  o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  lp.type="lowpass";lp.frequency.value=2600;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(lp);lp.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03);
+}
+const SFX={
+  key:()=>tone("square",1150,1150,.045,.05),                                   /* any small button */
+  launch:()=>{tone("sawtooth",140,900,.58,.07);tone("square",70,70,.5,.04);    /* the line running down a tile */
+              tone("square",1320,1320,.07,.07,.56);tone("square",1760,1760,.09,.07,.63)},
+  lock:()=>tone("square",520,520,.06,.05),                                     /* a letter of the name settling */
+  on:()=>{tone("square",660,660,.06,.05);tone("square",990,990,.09,.05,.07)}
+};
+/* a low monitor hum for as long as the page is open and sound is on: mains hum with the overtones
+   a phone speaker can actually reproduce, plus a breath of hiss */
+let hum=null;
+function humStart(){
+  const a=ac();if(!a||hum)return;
+  const out=a.createGain();out.gain.setValueAtTime(0.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(1,a.currentTime+1.8);out.connect(a.destination);
+  const nodes=[];
+  [[60,.030,"sine"],[120,.022,"sine"],[180,.012,"triangle"],[240,.007,"triangle"],[121.3,.010,"sine"]].forEach(([f,v,type])=>{
+    const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(out);o.start();nodes.push(o)});
+  const len=a.sampleRate*2,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n=a.createBufferSource(),bp=a.createBiquadFilter(),ng=a.createGain();n.buffer=buf;n.loop=true;bp.type="bandpass";bp.frequency.value=5200;bp.Q.value=.6;ng.gain.value=.004;
+  n.connect(bp);bp.connect(ng);ng.connect(out);n.start();nodes.push(n);
+  hum={out,nodes};
+}
+function humStop(){
+  if(!hum||!AC)return;const h=hum;hum=null;
+  try{h.out.gain.cancelScheduledValues(AC.currentTime);h.out.gain.setValueAtTime(h.out.gain.value,AC.currentTime);h.out.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+.25)}catch(e){}
+  setTimeout(()=>h.nodes.forEach(x=>{try{x.stop()}catch(e){}}),320);
+}
+/* iPhones only unlock sound on a finished touch or a click, not on the first contact of a finger,
+   so listen for those, anywhere on the page, until the hum is running */
+function wake(){
+  if(!soundOn)return;
+  ac();humStart();
+  if(AC&&AC.state==="running"&&hum)["touchend","click","keydown"].forEach(ev=>document.removeEventListener(ev,wake,true));
+}
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,wake,true));
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+
+/* share one link: the phone's share sheet where there is one, otherwise copy it */
+async function share(title,url){
+  if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);note("Link copied: "+title)}catch(e){note(url)}
+}
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const grid=$("grid");
+PROJECTS.forEach(p=>{
+  const t=el("div","tile");
+  const go=el("a","go");go.href=p.url;go.setAttribute("aria-label","Open "+p.name);go.append(iconSvg(p.icon));
+  const lab=el("div","lab"),nm=el("a","",p.name);nm.href=p.url;nm.tabIndex=-1;nm.setAttribute("aria-hidden","true");
+  const sh=el("button","","[share]");sh.type="button";sh.setAttribute("aria-label","Share "+p.name);
+  sh.addEventListener("click",()=>{SFX.key();share(p.name,p.url)});
+  [go,nm].forEach(a=>a.addEventListener("click",e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;      /* new-tab clicks behave normally */
+    e.preventDefault();
+    if(still){location.href=p.url;return}
+    if(t.classList.contains("run"))return;
+    t.classList.add("run");SFX.launch();$("stat").textContent="Loading "+p.name+"…";
+    setTimeout(()=>{location.href=p.url},640);
+  }));
+  t.style.animationDelay=(grid.children.length*90)+"ms";
+  lab.append(nm,sh);t.append(go,lab);grid.append(t);
+});
+$("count").textContent=PROJECTS.length+" programs";
+
+/* ---------- menu: colour, and the link to this page itself ---------- */
+function setCrt(c){document.documentElement.dataset.crt=c;$("crt").textContent="["+(c==="green"?"amber":"green")+"]";
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c==="green"?"#031207":"#130b02";
+  try{localStorage.setItem("root.crt",c)}catch(e){}}
+try{setCrt(localStorage.getItem("root.crt")==="amber"?"amber":"green")}catch(e){setCrt("green")}
+$("crt").addEventListener("click",()=>{SFX.key();setCrt(document.documentElement.dataset.crt==="green"?"amber":"green")});
+$("menu-open").addEventListener("click",()=>{SFX.key();const m=$("menu");m.hidden=!m.hidden;$("menu-open").setAttribute("aria-expanded",!m.hidden)});
+/* coming back to this page: clear any finished sweep */
+addEventListener("pageshow",()=>{document.querySelectorAll(".tile.run").forEach(x=>x.classList.remove("run"));$("stat").textContent="Sys OK"});
+/* status line: a running clock */
+const tick=()=>{$("clock").textContent=new Date().toLocaleTimeString("en-CA",{hour12:false})};tick();setInterval(tick,1000);
+function setSound(on){soundOn=on;$("snd").textContent=on?"[mute]":"[muted]";$("snd").setAttribute("aria-pressed",!on);$("snd").setAttribute("aria-label",on?"Mute sound":"Turn sound on");
+  try{localStorage.setItem("miro.sound",on?"on":"off")}catch(e){}}
+setSound(soundOn);
+$("snd").addEventListener("click",()=>{setSound(!soundOn);if(soundOn){SFX.on();humStart()}else humStop()});
+/* refresh: fetch the newest copy of this page past any saved one, then reload */
+$("refresh").addEventListener("click",async()=>{
+  SFX.key();note("Checking for a newer version…");
+  try{await fetch(location.href.split("#")[0],{cache:"reload"})}catch(e){}
+  location.reload();
+});
+$("share-all").addEventListener("click",()=>share("Miro: Launcher",HERE.href));
+
+/* ---------- the name glitches in, one letter at a time, then holds ---------- */
+(function(){
+  const h=$("name"),word="MIRO",junk="#%&$@/\\|<>=+*01";
+  const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches||new URLSearchParams(location.search).has("still");
+  /* what MIRO stands for changes every few seconds */
+  const ACRO=["Main Index of Running Operations","Miscellaneous Ideas, Roughly Organized","Modular Interface for Recreational Output"];
+  const line=$("acro");let ai=0,swap=null;
+  function showAcro(){
+    const to=ACRO[ai%ACRO.length];ai++;
+    if(reduced){line.textContent=to;return}
+    let n=0;clearInterval(swap);
+    swap=setInterval(()=>{n+=3;line.textContent=to.slice(0,n)+(n<to.length?junk[Math.floor(Math.random()*junk.length)]:"");if(n>=to.length){line.textContent=to;clearInterval(swap)}},45);
+  }
+  const startAcro=()=>{showAcro();setInterval(showAcro,6000)};
+  if(reduced){startAcro();return}
+  h.textContent="";
+  const spans=[...word].map(()=>{const s=el("span","off","_");s.setAttribute("aria-hidden","true");h.append(s);return s});
+  const lockAt=[1900,3600,5300,7000],t0=performance.now();
+  const iv=setInterval(()=>{
+    const t=performance.now()-t0;let open=0;
+    spans.forEach((s,i)=>{
+      if(t>=lockAt[i]){if(s.className!=="on"&&AC&&AC.state==="running")SFX.lock();s.textContent=word[i];s.className="on";s.style.opacity="";return}
+      open++;
+      const from=i?lockAt[i-1]-900:0;
+      if(t<from){s.textContent="_";s.className="off";s.style.opacity="";return}
+      /* flicker: mostly dark, sometimes junk, more and more often the real letter */
+      const near=(t-from)/(lockAt[i]-from),r=Math.random();
+      if(r<.28+.3*near){s.textContent=word[i];s.className="";s.style.opacity=.55+.45*Math.random()}
+      else if(r<.6+.2*near){s.textContent=junk[Math.floor(Math.random()*junk.length)];s.className="off";s.style.opacity=.9}
+      else{s.textContent="_";s.className="off";s.style.opacity=.35}
+    });
+    if(!open){clearInterval(iv);startAcro()}
+  },130);
+})();
+</script>
+</body>
+</html>
