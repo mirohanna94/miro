@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Chatter</title>
+<meta name="claude:search" content="Chatter is a playable four-night mockup of a 1941 radio intercept game in two halves. At the radio you copy five-letter Enigma groups on built-in typewriter keys while working the tuning dial, R.F. gain, selectivity, note and coil controls of a wartime receiver. At the desk you match your red form to captured key sheets, set a Typex, mend dropped letters and decide whether a message is real or dummy traffic. German messages with English translation, step-by-step tutorials, and history cards on the Polish codebreakers. In the spirit of Papers, Please.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* One world: a black crackle receiver and typed paper under one amber lamp.
+   Two rooms. Radio = one fixed rack, top to bottom: hear, read, write, tune, type. Desk = a scrolling pile of paper. */
+:root{color-scheme:dark;--panel:#1b1e1a;--rim:#0d0f0c;--ivory:#e4d9bb;--glow:#ffb44a;--red:#e04a2c;--green:#8fd06a;--paper:#d9cfae;--ink:#1b1711;--stamp:#b3200c;
+  --label:"Barlow Condensed","Arial Narrow",sans-serif;--type:"Special Elite","American Typewriter","Courier New",monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0b0c0a;color:var(--ivory);font-family:var(--label);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.lbl{font-family:var(--label);font-weight:600;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#b9af93}
+[hidden]{display:none!important}
+.hl{position:relative;z-index:6;box-shadow:0 0 0 3px var(--glow),0 0 26px rgba(255,180,74,.6)!important;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#radio{position:relative;height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:8px 14px 10px;touch-action:none;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(255,180,74,.07),transparent 60%),repeating-radial-gradient(circle at 30% 20%,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),var(--panel);
+  box-shadow:inset 0 0 0 2px var(--rim),inset 0 0 0 3px #3a4038}
+.plate{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plate b{font-weight:600;font-size:14px;letter-spacing:.2em;color:var(--ivory);white-space:nowrap}
+.plate .lbl{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .help{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #6b705f;font-weight:600;color:var(--ivory)}
+.top{flex:1.2 1 0;min-height:66px;max-height:130px;display:flex;gap:12px;align-items:stretch}
+.meter{flex:1;border-radius:8px;background:radial-gradient(90% 120% at 50% 100%,#ffd58a 0,#f0a942 45%,#8a5417 100%);box-shadow:inset 0 0 18px rgba(60,25,0,.75),0 0 0 3px var(--rim),0 0 22px rgba(255,180,74,.22);overflow:hidden}
+.meter svg{display:block;width:100%;height:100%}
+.lamps{display:flex;flex-direction:column;justify-content:space-around}
+.lamp{display:flex;align-items:center;gap:8px}
+.lamp i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555,#161616 70%);box-shadow:0 0 0 3px var(--rim),0 0 0 4px #474d44}
+.lamp.g i{background:radial-gradient(circle at 35% 30%,#eaffd8,var(--green) 55%,#2f5a1c);box-shadow:0 0 0 3px var(--rim),0 0 0 4px #474d44,0 0 14px var(--green)}
+.lamp.a i{background:radial-gradient(circle at 35% 30%,#fff1cf,var(--glow) 55%,#7a4a10);box-shadow:0 0 0 3px var(--rim),0 0 0 4px #474d44,0 0 14px var(--glow)}
+.lamp.r i{background:radial-gradient(circle at 35% 30%,#ffd9cf,var(--red) 55%,#5e1508);box-shadow:0 0 0 3px var(--rim),0 0 0 4px #474d44,0 0 18px var(--red);animation:blink .32s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.tape{flex:1 1 0;min-height:54px;max-height:92px;position:relative;border-radius:6px;overflow:hidden;background:linear-gradient(#060705,#11130f 50%,#060705);box-shadow:inset 0 2px 10px #000,0 0 0 3px var(--rim),0 0 0 4px #474d44}
+#strip{position:absolute;inset:0}
+.l{position:absolute;left:0;top:50%;margin-top:-.62em;width:1.2em;margin-left:-.6em;text-align:center;line-height:1.2;font-family:var(--type);font-size:36px;color:#ffd596;text-shadow:0 0 10px rgba(255,180,74,.8);will-change:transform}
+.l.done{color:#6b5a3a;text-shadow:none!important}
+#caret{position:absolute;left:0;bottom:4px;width:22px;height:3px;margin-left:-11px;background:var(--glow);box-shadow:0 0 8px var(--glow);opacity:0}
+.tape.jam #strip{animation:shake .09s steps(2) infinite}
+@keyframes shake{50%{transform:translate(2px,-1px)}}
+.pad{min-height:44px;padding:5px 10px 4px;border-radius:3px;background:repeating-linear-gradient(transparent 0 19px,rgba(60,80,120,.28) 19px 20px),#e6b9ad;color:var(--ink);font-family:var(--type);font-size:15px;line-height:20px;letter-spacing:.06em;box-shadow:0 2px 0 #8e6a60,0 6px 10px rgba(0,0,0,.5);overflow:hidden}
+.pad .ln{white-space:nowrap;display:flex;gap:10px}
+.pad .cur{display:inline-block;width:.55em;height:2px;background:var(--ink);animation:blink 1s steps(2) infinite}
+.pad .drop{color:var(--stamp)}
+.pad.miss{animation:nudge .18s}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.ctl{height:78px;display:flex;gap:12px;align-items:center}
+.knob{flex:none;width:74px;height:74px;border-radius:50%;position:relative;background:repeating-conic-gradient(#0c0c0b 0 5deg,#2a2926 5deg 10deg);box-shadow:0 6px 12px rgba(0,0,0,.7),0 0 0 2px #000}
+.knob::before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a4944,#151513 70%)}
+.knob::after{content:"";position:absolute;left:50%;top:11px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ivory)}
+.tune{flex:1;display:flex;gap:12px;align-items:center;height:100%}
+.scale{height:40px;position:relative;overflow:hidden;border-radius:4px;background:linear-gradient(#f3c877,#d9963a);box-shadow:inset 0 0 10px rgba(60,25,0,.8),0 0 0 3px var(--rim)}
+#band{position:absolute;top:0;left:50%;height:100%;width:1200px;background:repeating-linear-gradient(90deg,#2a1a08 0 2px,transparent 2px 12px) 0 100%/100% 8px no-repeat}
+#band .mark{position:absolute;top:1px;transform:translateX(-50%);font-family:var(--type);font-size:12px;color:#7a1408;padding-top:9px;white-space:nowrap}
+#band .mark::before{content:"";position:absolute;left:50%;top:0;width:3px;height:10px;margin-left:-1.5px;background:#7a1408;transform:rotate(8deg)}
+.scale::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--red)}
+.sm{display:flex;gap:8px;align-items:flex-end;justify-content:space-between}
+.sk{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.sk .knob{width:44px;height:44px}.sk .knob::before{inset:5px}.sk .knob::after{top:6px;height:11px;width:3px;margin-left:-1.5px}
+.sk.off{opacity:.28}
+#coil{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+#coil .slot{width:100%;max-width:74px;height:44px;border-radius:4px;background:#0a0a09;box-shadow:inset 0 2px 6px #000,0 0 0 2px #474d44;display:grid;place-items:center;font-family:var(--type);font-size:20px;color:var(--ivory)}
+#coil.off{opacity:.28}
+.kb{display:flex;flex-direction:column;gap:4px}
+.kb .row{display:flex;justify-content:center;gap:4px}
+.k{width:calc((100% - 36px)/10);height:41px;display:grid;place-items:center;touch-action:none}
+.k span{width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:var(--type);font-size:16px;color:var(--ink);padding-top:3px;background:radial-gradient(circle at 40% 30%,#fbf3d9,var(--ivory) 60%,#b3a886);box-shadow:0 0 0 2px #0a0a09,0 0 0 3.5px #8f8a78,0 4px 0 2px #000}
+.k.down span{transform:translateY(3px);box-shadow:0 0 0 2px #0a0a09,0 0 0 3.5px #8f8a78,0 1px 0 2px #000}
+</style>
+<div id="radio">
+  <header class="plate"><b>H.R.O.</b><span class="lbl" id="hdr">STANDING BY</span><button class="help" id="help1" aria-label="Show instructions">?</button></header>
+  <section class="top">
+    <div class="meter" id="meterBox" aria-hidden="true"><svg viewBox="0 0 200 104" preserveAspectRatio="xMidYMid slice">
+      <path id="sweet" fill="none" stroke="#3f6b22" stroke-width="7" opacity=".75"/>
+      <g id="ticks" stroke="#2a1a08" stroke-width="1.6"></g>
+      <text x="100" y="72" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="9" letter-spacing="2" fill="#3b2408">SIGNAL</text>
+      <line id="needle" x1="100" y1="104" x2="100" y2="24" stroke="#1a0d02" stroke-width="2" stroke-linecap="round" transform="rotate(-40 100 104)"/>
+      <circle cx="100" cy="104" r="9" fill="#1a0d02"/></svg></div>
+    <div class="lamps" id="lamps">
+      <div class="lamp" id="lSig"><i></i><span class="lbl">Signal</span></div>
+      <div class="lamp" id="lInt"><i></i><span class="lbl">Interference</span></div>
+      <div class="lamp" id="lNote"><i></i><span class="lbl">Note</span></div>
+    </div>
+  </section>
+  <section class="tape" id="tape" aria-label="Incoming signal"><div id="strip"></div><div id="caret"></div></section>
+  <section class="pad" id="pad" aria-label="Your red form"><div class="ln" style="opacity:.55">RED FORM</div></section>
+  <section class="ctl">
+    <div class="tune" id="tune" role="slider" aria-label="Tuning" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+      <div class="knob" id="knob"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="lbl">Tuning</span><div class="scale"><div id="band"></div></div></div>
+    </div>
+  </section>
+  <section class="sm" id="sm">
+    <div class="sk off" id="kGain" data-k="gain" role="slider" aria-label="R.F. gain" tabindex="0"><div class="knob"></div><span class="lbl">R.F. Gain</span></div>
+    <div class="sk off" id="kSel" data-k="sel" role="slider" aria-label="Selectivity" tabindex="0"><div class="knob"></div><span class="lbl">Select.</span></div>
+    <div class="sk off" id="kBfo" data-k="bfo" role="slider" aria-label="C.W. oscillator" tabindex="0"><div class="knob"></div><span class="lbl">C.W. Osc</span></div>
+    <button class="off" id="coil" aria-label="Change coil pack"><span class="slot" id="coilV">A</span><span class="lbl">Coil</span></button>
+  </section>
+  <section class="kb" id="kb" aria-label="Typewriter keys"></section>
+</div>
+
+<style>
+#desk{max-width:460px;margin:0 auto;padding:12px 14px 60px;display:flex;flex-direction:column;gap:14px;min-height:100%;
+  background:radial-gradient(120% 40% at 50% 0,rgba(255,180,74,.10),transparent 60%),#14160f;font-family:var(--type)}
+#desk .plate b{font-family:var(--label)}
+.paper{background:var(--paper);color:var(--ink);padding:11px 12px;box-shadow:0 6px 16px rgba(0,0,0,.55);scroll-margin-top:12px}
+.paper h2{font-size:13px;font-weight:400;letter-spacing:.1em;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-bottom:8px;display:flex;justify-content:space-between}
+.paper p{font-size:14px;line-height:1.4}
+.pencil{font-style:italic;color:#4a3f2c}
+.mt{display:flex;gap:8px}.mt button{flex:1;padding:10px 4px;border-radius:3px;box-shadow:inset 0 0 0 2px #4a5043;font-family:var(--label);font-weight:600;letter-spacing:.14em;font-size:13px;color:#b9af93}
+.mt button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:none}
+.mt button .st{color:var(--stamp)}
+.form{background:#e6b9ad}
+.form .hd{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin-bottom:8px}
+.form .hd span:nth-child(odd){font-family:var(--label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;align-self:center;opacity:.7}
+.copy{display:flex;flex-wrap:wrap;gap:6px 10px}
+.copy .g{display:flex}
+.copy .g.ind{box-shadow:0 0 0 1.5px var(--ink);padding:0 2px}
+.copy button{width:17px;height:28px;font-size:17px;font-family:var(--type);color:var(--ink)}
+.copy button.gap{color:var(--stamp);background:rgba(179,32,12,.14)}
+.tabs2{display:flex;gap:4px;margin:-11px -12px 8px}
+.tabs2 button{flex:1;padding:9px 4px;font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.14em;color:#fff}
+.tabs2 button.RED{background:#9b2b1c}.tabs2 button.LB{background:#3f7fa8}
+.tabs2 button[aria-selected="false"]{opacity:.45}
+.key{width:100%;border-collapse:collapse;font-size:13px}
+.key th{font-family:var(--label);font-size:10px;letter-spacing:.12em;text-align:left;padding:2px 3px;text-transform:uppercase}
+.key td{padding:9px 3px;border-top:1px solid rgba(27,23,17,.3);white-space:nowrap}
+.key tbody tr{cursor:pointer}.key tr.pick td{background:rgba(255,180,74,.6)}
+.notice{background:#c9b98a}
+.typex{background:#23271f;border-radius:6px;padding:12px;box-shadow:inset 0 0 0 2px #0d0f0c;display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.wheels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wh{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wh .win{width:100%;height:42px;display:grid;place-items:center;font-size:24px;color:var(--ink);background:linear-gradient(#b9b29a,#f3ecd2 50%,#b9b29a);border-radius:4px;box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+.wh .ud{display:flex;gap:6px;width:100%}.wh .ud button{flex:1;height:34px;border-radius:3px;box-shadow:inset 0 0 0 2px #4a5043;color:var(--paper)}
+.plugs{position:relative;background:linear-gradient(#1a1c16,#0f110d);border-radius:6px;padding:10px 6px 34px;display:flex;flex-direction:column;gap:16px;touch-action:none;box-shadow:inset 0 0 0 2px #0d0f0c,inset 0 0 0 3px #3a4038;scroll-margin-top:12px}
+.plugs .pr{display:flex;justify-content:center;gap:3px}
+.sock{width:calc((100% - 24px)/9);max-width:40px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--type);font-size:13px;color:var(--paper);touch-action:none}
+.sock i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#000 0 32%,#2c2f28 35% 58%,#7b806c 61% 70%,#3a3d35 72%);box-shadow:0 2px 0 #000}
+.sock:disabled{opacity:.4}
+.sock b{position:relative;z-index:2;font-weight:400;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000}
+#cab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.run{background:var(--glow);color:#241300;padding:13px;border-radius:3px;width:100%;font-family:var(--label);font-weight:600;letter-spacing:.16em;font-size:14px;text-transform:uppercase}
+.run:disabled{background:#4a4636;color:#8d866f;cursor:default}
+.out{background:#efe6c6;color:var(--ink);padding:9px 12px;font-size:17px;letter-spacing:.12em;min-height:44px;overflow-wrap:anywhere;line-height:1.5}
+.out .x{opacity:.3}.out .gap{color:var(--stamp)}
+.eng{font-size:14px;line-height:1.4;color:#cfc5a6;min-height:1.4em}
+.verd{display:flex;gap:10px;scroll-margin-top:12px}
+.verd button{flex:1;padding:13px 6px;border-radius:3px;font-family:var(--label);font-weight:600;letter-spacing:.14em;font-size:13px;text-transform:uppercase;box-shadow:inset 0 0 0 2px var(--paper);color:var(--paper)}
+.verd button.sel{background:var(--paper);color:var(--ink)}
+.verd button:disabled{opacity:.35;cursor:default}
+</style>
+<div id="desk" hidden>
+  <header class="plate"><b>DECODING ROOM</b><span class="lbl" id="dhdr"></span><button class="help" id="help2" aria-label="Show instructions">?</button></header>
+  <div id="deskBody"></div>
+</div>
+
+<style>
+#veil{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;padding:16px;background:rgba(5,6,4,.74);z-index:5}
+#veil.vt{align-items:flex-start}#veil.vb{align-items:flex-end}
+.card{width:100%;max-width:380px;max-height:100%;overflow:auto;padding:18px 18px 16px;background:var(--paper);color:var(--ink);font-family:var(--type);box-shadow:0 14px 40px #000;position:relative;z-index:7;user-select:text;-webkit-user-select:text}
+.card h1{font-size:17px;font-weight:400;letter-spacing:.07em;border-bottom:2px solid var(--ink);padding-bottom:7px;margin-bottom:10px;text-wrap:balance}
+.card p{font-size:15px;line-height:1.45;margin-bottom:9px}
+.card .pg{font-family:var(--label);font-size:11px;letter-spacing:.14em;opacity:.6}
+.card .btns{display:flex;gap:10px;margin-top:12px;align-items:center}
+.card .btns button{flex:1;padding:12px 8px;font-family:var(--label);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:var(--paper);border-radius:2px}
+.card .btns button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.card .nights{display:flex;gap:8px;margin:6px 0 2px}.card .nights button{flex:1;padding:9px 0;box-shadow:inset 0 0 0 2px var(--ink);font-family:var(--label);font-weight:600}
+.card .ok{color:#2f5a1c}.card .no{color:var(--stamp)}
+.card.hist{background:#cdbf95}
+.card small{font-size:12px;opacity:.65;display:block;line-height:1.4}
+</style>
+<div id="veil"><div class="card" id="card"></div></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), R=Math.random, ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const pick=s=>s[Math.floor(R()*s.length)], rnd=n=>Array.from({length:n},()=>pick(ABC)).join('');
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+const LOOK={A:'R',B:'RD',C:'GO',D:'OB',E:'F',F:'EP',G:'C',H:'N',I:'LT',J:'I',K:'RX',L:'I',M:'NW',N:'MH',O:'QDC',P:'RF',Q:'O',R:'PK',S:'Z',T:'I',U:'V',V:'UY',W:'M',X:'K',Y:'V',Z:'S'};
+
+/* ================= ENIGMA (wheels I-V, reflector B, plugboard; rings at A) ================= */
+const ROT={I:['EKMFLGDQVZNTOWYHXUSPAIBRCJ','Q'],II:['AJDKSIRUXBLHWTMCQGZNPYFVOE','E'],III:['BDFHJLCPRTXVZNYEIWGAKMUSQO','V'],IV:['ESOVPZJAYQUIRHXLNFTGKDCMWB','J'],V:['VZBRGITYUPSDNHLXAWMJQOFECK','Z']}, REFL='YRUHQSLDPXNGOKMIEBFZCWVJAT';
+function enigma(text,key){ // key {w:[3 names], s:'ABC', p:['AM',...]}; '·' steps the wheels and stays a gap
+  const w=key.w.map(n=>[...ROT[n][0]].map(c=>c.charCodeAt(0)-65)), inv=w.map(a=>{const b=[];a.forEach((v,i)=>b[v]=i);return b}), nt=key.w.map(n=>ROT[n][1].charCodeAt(0)-65);
+  const p=[...key.s].map(c=>c.charCodeAt(0)-65), plug={}; (key.p||[]).forEach(q=>{plug[q[0]]=q[1];plug[q[1]]=q[0]});
+  const thru=(c,a,o)=>(a[(c+o)%26]-o+26)%26; let out='';
+  for(const ch of text){
+    if(p[1]===nt[1]){p[0]=(p[0]+1)%26;p[1]=(p[1]+1)%26} else if(p[2]===nt[2]) p[1]=(p[1]+1)%26; p[2]=(p[2]+1)%26;
+    if(ch==='·'){out+='·';continue}
+    let c=(plug[ch]||ch).charCodeAt(0)-65;
+    c=thru(c,w[2],p[2]);c=thru(c,w[1],p[1]);c=thru(c,w[0],p[0]);c=REFL.charCodeAt(c)-65;c=thru(c,inv[0],p[0]);c=thru(c,inv[1],p[1]);c=thru(c,inv[2],p[2]);
+    const o=String.fromCharCode(65+c); out+=plug[o]||o;
+  } return out;
+}
+
+/* ================= THE FOUR NIGHTS ================= */
+const NETN={RED:'RED',LB:'LIGHT BLUE'};
+const NIGHTS=[null,
+ {date:12,iv:1.15,drift:3,ctl:[],nets:['RED'],msgs:[{call:'KZL',net:'RED',time:'2140',plain:'WETTERXNORDSEEXWINDXWESTXSTAERKEXFUENF',eng:'Weather, North Sea. Wind west, force five.'}]},
+ {date:13,iv:1.08,drift:2.8,ctl:['gain'],nets:['RED','LB'],msgs:[{call:'DFB',net:'LB',time:'2205',plain:'ANXFLIEGERFUEHRERXAFRIKAXKEINEXBESONDERENXEREIGNISSE',eng:'To Air Commander Africa. Nothing to report.'}]},
+ {date:14,iv:.98,drift:4,ctl:['gain','sel','bfo'],nets:['RED','LB'],msgs:[{call:'OQM',net:'RED',time:'2140',dummy:true,len:30},{call:'KZL',net:'RED',time:'2315',late:true,plain:'STAFFELXVERLEGTXNACHXSTAVANGERXEINTREFFENXNULLXSECHSXUHR',eng:'Squadron moving to Stavanger. Arriving 0600.'}]},
+ {date:15,iv:.9,drift:4.5,ctl:['gain','sel','bfo','coil'],nets:['RED','LB'],msgs:[{call:'DFB',net:'LB',time:'2105',smudge:true,qsy:true,plain:'BETRIEBSSTOFFXKNAPPXERBITTEXDRINGENDXNACHSCHUBXDERNA',eng:'Fuel short. Urgently request resupply. Derna.'},{call:'KZL',net:'RED',time:'2330',late:true,plain:'ANGRIFFXAUFXGELEITZUGXVERSCHOBENXWETTERXSCHLECHT',eng:'Attack on convoy postponed. Weather bad.'}]}];
+const CARDS={KZL:['Keys cleanly, long dashes. On the air near midnight.','Luftwaffe, North Sea. Weather and movements.'],DFB:['Uneven hand, hurries his dots.','Luftwaffe, Africa. Mostly "nothing to report".'],OQM:['New on the air this week. Sends at all hours.','Nothing he has sent has ever made sense.']};
+const FIST={KZL:[3.7,0],DFB:[2.8,.35],OQM:[3,.15]};
+// key sheets: fixed for every player (seeded)
+let seed=194103; const sr=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const KEY={RED:{},LB:{}}, usedK={};
+for(const net of ['RED','LB']) for(let d=11;d<=17;d++){
+  const pool=['I','II','III','IV','V'], w=[]; while(w.length<3) w.push(pool.splice(Math.floor(sr()*pool.length),1)[0]);
+  const s=[0,1,2].map(()=>ABC[Math.floor(sr()*26)]).join(''), let_=[...ABC], p=[]; while(p.length<3){const a=let_.splice(Math.floor(sr()*let_.length),1)[0],b=let_.splice(Math.floor(sr()*let_.length),1)[0];p.push(a+b)}
+  const k=[]; while(k.length<2){const g=[0,1,2].map(()=>ABC[Math.floor(sr()*26)]).join(''); if(!usedK[g]){usedK[g]=1;k.push(g)}}
+  KEY[net][d]={w,s,p,k};
+}
+
+/* ================= STATE ================= */
+const G={night:1,phase:'title',msgs:[],di:0,tab:'RED'};
+try{const n=+localStorage.getItem('ystation.night'); if(n>=1&&n<=4) G.night=n}catch(e){}
+const save=()=>{try{localStorage.setItem('ystation.night',G.night)}catch(e){}};
+const RS={t:0,q:0,letters:[],next:0,knob:50,gain:5,sel:0,bfo:5,coil:'A',intOn:false,intEnd:0,nextInt:1e9,vis:0,hist:[],tw:0,W:300,speed:46,hdr:'',endAt:0};
+const has=c=>(NIGHTS[G.night]||NIGHTS[1]).ctl.includes(c);
+function prepNight(){
+  const N=NIGHTS[G.night];
+  G.msgs=N.msgs.map(m=>{const kd=N.date+(m.late?1:0), key=KEY[m.net][kd], plain=m.dummy?null:m.plain, ct=m.dummy?rnd(m.len):enigma(plain,key);
+    return {...m,date:N.date,keyDate:kd,key,plain,full:rnd(2)+pick(m.dummy?KEY[m.net][N.date].k:key.k)+ct,copy:[],dropped:0,set:null,ran:false,verdict:null,freq:7300+Math.floor(R()*90)}});
+}
+
+/* ================= STATIC BITS ================= */
+const arc=(a0,a1,r)=>{const P=a=>{const q=a*Math.PI/180;return (100+Math.sin(q)*r).toFixed(1)+' '+(104-Math.cos(q)*r).toFixed(1)};return `M${P(a0)} A${r} ${r} 0 0 1 ${P(a1)}`};
+$('sweet').setAttribute('d',arc(-48+.325*96,-48+.65*96,78));
+let th=''; for(let i=0;i<=8;i++){const a=(-48+i*12)*Math.PI/180,s=Math.sin(a),c=Math.cos(a),lg=i%2===0; th+=`<line x1="${100+s*86}" y1="${104-c*86}" x2="${100+s*(lg?70:74)}" y2="${104-c*(lg?70:74)}"/>`} $('ticks').innerHTML=th;
+const kb=$('kb'); kb.innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(r=>`<div class="row">${[...r].map(k=>`<button class="k" data-k="${k}" aria-label="${k}"><span>${k}</span></button>`).join('')}</div>`).join('');
+const strip=$('strip'),tape=$('tape'),pad=$('pad'),caret=$('caret'),needle=$('needle'),band=$('band');
+
+/* ================= AUDIO ================= */
+let A=null;
+function initAudio(){ if(A){ if(A.C.state==='suspended') A.C.resume(); return } try{
+  const C=new (window.AudioContext||window.webkitAudioContext)(), master=C.createGain(); master.gain.value=.9; master.connect(C.destination);
+  const nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate), d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=R()*2-1;
+  const noise=C.createBufferSource(); noise.buffer=nb; noise.loop=true; const bp=C.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=.6;
+  const stat=C.createGain(); stat.gain.value=0; noise.connect(bp).connect(stat).connect(master); noise.start();
+  const osc=C.createOscillator(); osc.frequency.value=650; const env=C.createGain(); env.gain.value=0; const tone=C.createGain(); tone.gain.value=0; osc.connect(env).connect(tone).connect(master); osc.start();
+  const j1=C.createOscillator(); j1.type='sawtooth'; j1.frequency.value=96; const j2=C.createOscillator(); j2.type='square'; j2.frequency.value=203; const jam=C.createGain(); jam.gain.value=0; j1.connect(jam); j2.connect(jam); jam.connect(master); j1.start(); j2.start();
+  const hp=C.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1200; hp.connect(master);
+  A={C,stat,env,tone,osc,jam,nb,hp,keyEnd:0};
+}catch(e){A=null} }
+function keyMorse(m,str){ if(!A) return; const [dash,jit]=FIST[m.call]||[3,0], u=Math.min(.058,NIGHTS[G.night].iv/17), g=A.env.gain, j=()=>1+(R()-.5)*jit; let t=Math.max(A.C.currentTime+.03,A.keyEnd);
+  for(const ch of str){ for(const s of MORSE[ch]){const d=(s==='.'?u:dash*u)*j(); g.setValueAtTime(0,t); g.linearRampToValueAtTime(1,t+.004); g.setValueAtTime(1,t+d-.004); g.linearRampToValueAtTime(0,t+d); t+=d+u*j()} t+=u*2.5 } A.keyEnd=t }
+function clack(ok){ if(!A) return; const s=A.C.createBufferSource(), g=A.C.createGain(), t=A.C.currentTime; s.buffer=A.nb; g.gain.setValueAtTime(ok?.22:.08,t); g.gain.exponentialRampToValueAtTime(.001,t+.045); s.connect(g).connect(A.hp); s.start(t,R(),.05) }
+
+/* ================= CARDS: tutorials, reports, history ================= */
+const veil=$('veil'), card=$('card'); let hlEl=null;
+function unhl(){ if(hlEl){hlEl.classList.remove('hl'); hlEl=null} }
+function show(html,cls){ unhl(); veil.className=''; card.className='card'+(cls?' '+cls:''); card.innerHTML=html; veil.hidden=false; card.scrollTop=0 }
+function hide(){ unhl(); veil.hidden=true }
+function pages(list,done){ let i=0;
+  const draw=()=>{ const p=list[i]; show(`<h1>${p.t}</h1>${p.x.map(s=>`<p>${s}</p>`).join('')}<div class="btns"><span class="pg">${i+1} OF ${list.length}</span>${i?'<button class="alt" id="pb">Back</button>':''}<button id="pn">${i===list.length-1?(p.go||'Begin'):'Next'}</button></div>`);
+    if(p.hl){ hlEl=$(p.hl); if(hlEl){ hlEl.classList.add('hl'); if(G.phase.includes('desk')) hlEl.scrollIntoView({block:'start'}); const r=hlEl.getBoundingClientRect(); veil.className=(r.top+r.height/2)>innerHeight/2?'vt':'vb' } }
+    $('pn').onclick=()=>{ if(i===list.length-1){hide(); done&&done()} else {i++;draw()} }; if(i) $('pb').onclick=()=>{i--;draw()} };
+  draw();
+}
+const TUT={
+ r1:[{t:'Y STATION · NIGHT WATCH · MARCH 1941',x:['You are a wireless operator in the Y Service, the listening stations that fed Bletchley Park. Your set is a National HRO, an American receiver that Britain bought about ten thousand of.','A German operator across the North Sea is about to send a message in Morse. It was enciphered on an Enigma machine before he keyed it, and your job is to write down every letter.']},
+  {t:'THE TRAFFIC',hl:'tape',x:['Enigma messages are sent in groups of five letters. They read as gibberish to anyone who doesn\'t have that day\'s key, and you don\'t.','Each letter crosses the window once. The amber tick marks the letter you are due to type.']},
+  {t:'YOUR KEYS',hl:'kb',x:['Type each letter as you read it. It is written on your red form, the pink sheet above the dial.']},
+  {t:'TUNING',hl:'tune',x:['His signal drifts off your setting. You will hear the static get louder about a second before the letters blur. Once they blur, some of them show as the wrong letter, so an E can look like an F.','Drag the dial until they are sharp again. His call sign is pencilled on the scale where he ought to be.']},
+  {t:'NEVER DROP A LETTER',hl:'pad',x:['The machine that deciphers this works one letter at a time. If you write a wrong letter, one letter of the message comes out wrong. If you leave a letter out, everything after it comes out wrong.','So when you can\'t read a letter, type your best guess and carry on.']},
+  {t:'HEADPHONES ON',x:['Turn your sound on and check the ringer switch. He sends his first group, the indicator, a little slower than the rest.'],go:'Start watch'}],
+ d1:[{t:'0600 · THE DECODING ROOM',x:['In life this was another hut and another clerk. Here you do both jobs.','The codebreakers at Bletchley Park have worked out the keys. Your part is to pick the right one and run your red form through a Typex, a British cipher machine rewired to act as an Enigma.']},
+  {t:'YOUR RED FORM',hl:'dForm',x:['Everything you logged: call sign, date, time, and your copy.','His preamble said how many letters he was sending, so you can see whether you dropped any. The boxed first group is the indicator. It is not part of the message.']},
+  {t:'THE KEY SHEET',hl:'dBinder',x:['Each day has its own setting: which three of the five wheels, in what order, the letter each starts on, and which letters are swapped on the plugboard.','Tap the row for the date on your red form. That sets the wheels.']},
+  {t:'THE PLUGBOARD',hl:'dPlug',x:['The Enigma has a board of sockets on its front. Each cable swaps two letters before and after the wheels. The Germans trusted it to make the machine unbreakable.','Put the cables in yourself. For AM, drag from socket A to socket M, or tap one and then the other. Tap a cabled socket to pull the cable out. With one cable wrong, those letters come out wrong all down the tape.']},
+  {t:'RUN THE TAPE',hl:'dTypex',x:['Your letters go in one at a time. The wheels turn with each one. German prints on the tape.','They spell numbers out, and X is their full stop.']},
+  {t:'MENDING A DROPPED LETTER',hl:'dForm',x:['If the tape reads true and then turns to mush, you dropped a letter about there.','Tap a letter on your red form to put a gap in front of it, and the rest falls back into step. Tap the gap to take it out. A wrong letter needs no mending.']},
+  {t:'PASS IT ON',hl:'dVerd',x:['When it reads, pass it to Hut 3, where the translators and intelligence officers sit.'],go:'To work'}],
+ r2:[{t:'NEW TONIGHT: R.F. GAIN',hl:'kGain',x:['His signal now fades and swells with the atmosphere. R.F. GAIN sets how hard the set amplifies it.','Drag the small knob. Tonight you ride it as well as the tuning.']},
+  {t:'WATCH THE NEEDLE',hl:'meterBox',x:['Keep the needle in the green band.','Below it the letters fade away. Above it the set overloads: the letters bloom and start to lie.'],go:'Start watch'}],
+ d2:[{t:'NEW TONIGHT: TWO NETWORKS',hl:'dBinder',x:['Each German radio network has its own key. The codebreakers name each one after the coloured pencil they chart it with.','RED is the general Luftwaffe key. LIGHT BLUE is the Luftwaffe in Africa. The binder now has a tab for each.']},
+  {t:'THE INDICATOR',hl:'dForm',x:['The boxed first group tells his own side which key he used. Its last three letters appear in the IDENT column of one sheet.','Find them and you know the tab and the row. If you miscopied that group, you will have to try rows until the tape reads.'],go:'To work'}],
+ r3:[{t:'NEW TONIGHT: SELECTIVITY',hl:'kSel',x:['Another station will crowd in beside him. The INTERFERENCE lamp flashes red.','Turn SELECTIVITY up to narrow the crystal filter and cut him out. Narrow makes the tuning touchier, so open it again when the lamp goes out.']},
+  {t:'NEW TONIGHT: C.W. OSCILLATOR',hl:'kBfo',x:['This gives the Morse its note. It wanders. When the note slides, the letters split into doubles and the NOTE lamp lights.','Turn the knob until the doubles close up.']},
+  {t:'TWO MESSAGES',x:['Two senders tonight, one after the other. Each gets its own red form.'],go:'Start watch'}],
+ d3:[{t:'NEW TONIGHT: THEIR CLOCK',hl:'dNotice',x:['Keys change at midnight Berlin time. Berlin is one hour ahead of the GMT on your red form.','So anything you logged after 2300 was sent on tomorrow\'s key.']},
+  {t:'NEW TONIGHT: DUMMY TRAFFIC',hl:'dVerd',x:['Some messages are sent only to fill the air. Decoded with the right key, they are still nonsense.','But a real message is also nonsense under the wrong key, or if you copied it badly. Check your work, then decide: pass it on, or bin it.'],go:'To work'}],
+ r4:[{t:'NEW TONIGHT: COIL PACKS',hl:'coil',x:['The HRO covers its range with plug-in coil packs. Mid-message a sender may shift to another band, and his signal dies in your ears.','Tap COIL to swap packs, then find him again at his second pencil mark. The letters do not wait.'],go:'Start watch'}],
+ d4:[{t:'NEW TONIGHT: A DAMAGED SHEET',hl:'dBinder',x:['One captured sheet has water damage. A start letter is gone.','Set the row and the cables, run the tape, then step that wheel with the arrows a letter at a time. The tape reprints as you go. Twenty-six tries at most.'],go:'To work'}]};
+const HISTORY=[null,
+ ['WARSAW, DECEMBER 1932',['Nine years before your watch, a 27-year-old Polish mathematician named Marian Rejewski worked out the wiring of the Enigma\'s wheels without ever seeing the machine.','He used pure mathematics and a few documents passed on by French intelligence. Poland\'s Cipher Bureau was reading German Enigma messages by the end of that month.']],
+ ['THREE FROM POZNAŃ',['Rejewski was joined by Jerzy Różycki and Henryk Zygalski, all three trained on a secret course for mathematics students at Poznań.','They built replica Enigmas, Zygalski\'s perforated sheets for finding the wheel order, and a machine they called the bomba. They read German traffic for more than six years.']],
+ ['PYRY, JULY 1939',['Five weeks before the war began, in a forest at Pyry outside Warsaw, the Poles showed British and French intelligence everything they had, and gave each a replica Enigma.','The British had not broken the military machine. The bombes at Bletchley Park that find your nightly keys grew from that meeting, and took their name from the Polish bomba.']],
+ ['AFTERWARDS',['When Poland fell the three escaped through Romania to France and kept working. Różycki drowned in 1942 when his ship went down in the Mediterranean.','Rejewski and Zygalski reached Britain in 1943, and were never told what Bletchley had built on their work. Rejewski went home to Poland and worked as a bookkeeper. The story stayed secret into the 1970s.']]];
+
+/* ================= FLOW ================= */
+function title(){ G.phase='title'; $('radio').hidden=false; $('desk').hidden=true;
+  show(`<h1>CHATTER</h1><p class="pg" style="font-family:var(--label);margin-top:-4px">Y STATION · 1941</p><p>This is a game in two parts. Each night you sit at a wireless set and copy German Morse onto a form. In the morning you take the form to the decoding room and run it through a cipher machine to see what you caught.</p><p>There are four nights, and each one adds a control at the radio and a paper on the desk.</p>
+   <p class="pg" style="font-family:var(--label)">START AT NIGHT</p><div class="nights">${[1,2,3,4].map(n=>`<button data-n="${n}" ${n===G.night?'style="background:var(--ink);color:var(--paper)"':''}>${n}</button>`).join('')}</div>
+   <div class="btns"><button id="tg">Begin night ${G.night}</button></div><small>The messages were written for this game in the style of the period. None of them is a real intercept.</small>`);
+  card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{G.night=+b.dataset.n; save(); title()}); $('tg').onclick=()=>{initAudio(); briefRadio()} }
+function briefRadio(){ G.phase='brief-radio'; prepNight(); $('desk').hidden=true; $('radio').hidden=false; scrollTo(0,0); setupRadio();
+  const last=TUT['r'+G.night], end=last[last.length-1]; end.go='Start watch';
+  const extra=`<div class="btns"><button class="alt" id="skip">Test shortcut: skip the radio</button></div>`;
+  pages(last,startRadio); const add=()=>{ if(!$('skip')&&!veil.hidden){card.insertAdjacentHTML('beforeend',extra); $('skip').onclick=()=>{G.msgs.forEach(m=>{const c=[...m.full]; c[9]=pick(ABC); c.splice(Math.min(c.length-3,22),1); m.copy=c; m.dropped=1}); hide(); briefDesk()}} };
+  add(); card.addEventListener('click',()=>setTimeout(add,0)); }
+function setupRadio(){ const N=NIGHTS[G.night]; strip.innerHTML=''; RS.letters=[]; RS.q=0; RS.gain=5; RS.sel=0; RS.bfo=5; RS.coil='A'; RS.intOn=false; RS.endAt=0; RS.hist=[]; RS.vis=0;
+  for(const [id,c] of [['kGain','gain'],['kSel','sel'],['kBfo','bfo'],['coil','coil']]) $(id).classList.toggle('off',!N.ctl.includes(c));
+  $('coilV').textContent='A'; band.innerHTML=''; pad.innerHTML='<div class="ln" style="opacity:.55">RED FORM</div>'; $('hdr').textContent=`NIGHT ${G.night} · STANDING BY`; RS.hdr='' }
+function startRadio(){ const N=NIGHTS[G.night]; initAudio(); RS.W=strip.clientWidth; RS.speed=clamp(RS.W/5.4,44,72)/N.iv; G.phase='radio'; cue(0,RS.t+1.5); RS.nextInt=N.ctl.includes('sel')?RS.t+8+R()*5:1e9 }
+function cue(q,at){ RS.q=q; const m=G.msgs[q]; m.at=at; m.started=false; m.sp=0; m.ph=R()*6; m.band='A'; m.nom=22+R()*56; m.nomB=m.nom>50?m.nom-26:m.nom+26; m.qsyAt=m.qsy?Math.floor(m.full.length*.45):-1; RS.knob=clamp(m.nom+(R()<.5?-7:7),0,100);
+  band.innerHTML=`<span class="mark" style="left:${m.nom*12+1}px">${m.call}</span>`; renderPad() }
+function renderPad(flash){ const m=G.msgs[RS.q]; if(!m) return; const n=m.copy.length, from=Math.max(0,(Math.ceil((n+1)/5)-4)*5); let h='';
+  for(let i=from;i<=n;i+=5) h+=`<span>${m.copy.slice(i,i+5).join('')}${i+5>n?'<i class="cur"></i>':''}</span>`;
+  pad.innerHTML=`<div class="ln">${h}</div><div class="ln lbl" style="color:var(--ink);opacity:.75"><span>${m.call} · ${m.time} GMT</span>${m.dropped?`<span class="drop">DROPPED ${m.dropped}</span>`:''}</div>`;
+  if(flash){pad.classList.remove('miss'); void pad.offsetWidth; pad.classList.add('miss')} }
+const current=()=>RS.letters.find(l=>!l.done&&l.x<RS.W+4);
+function type(ch){ if(G.phase!=='radio') return; const l=current(); if(!l){clack(false);return} l.done=true; l.el.classList.add('done'); G.msgs[RS.q].copy.push(ch); clack(true); renderPad() }
+function briefDesk(){ G.phase='brief-desk'; G.di=0; G.tab=NIGHTS[G.night].nets[0]; $('radio').hidden=true; $('desk').hidden=false; scrollTo(0,0); renderDesk();
+  pages(TUT['d'+G.night],()=>{G.phase='desk'; scrollTo(0,0)}) }
+
+/* ================= DESK ================= */
+const body=$('deskBody'); body.style.cssText='display:flex;flex-direction:column;gap:14px';
+function decode(m){ const s=m.set; if(!s) return ''; return enigma(m.copy.slice(5).join(''),{w:s.w,s:s.s.join(''),p:s.p}) }
+function score(m,out){ if(!m.plain) return 0; let ok=0; for(let i=0;i<m.plain.length;i++) if(out[i]===m.plain[i]) ok++; return ok/m.plain.length }
+function renderDesk(){ const N=NIGHTS[G.night], m=G.msgs[G.di], held=m.copy.filter(c=>c!=='·').length; $('dhdr').textContent=`NIGHT ${G.night} · ${N.date} MAR 1941`;
+  let h='';
+  if(G.msgs.length>1) h+=`<div class="mt" role="tablist">${G.msgs.map((x,i)=>`<button role="tab" data-mi="${i}" aria-selected="${i===G.di}">${x.call} ${x.time}${x.verdict?` <span class="st">${x.verdict==='pass'?'PASSED':'BINNED'}</span>`:''}</button>`).join('')}</div>`;
+  let cp=''; for(let i=0;i<m.copy.length;i+=5) cp+=`<span class="g${i===0?' ind':''}">${m.copy.slice(i,i+5).map((c,j)=>`<button data-ci="${i+j}" class="${c==='·'?'gap':''}" aria-label="${c==='·'?'Remove gap':'Insert gap before '+c}">${c}</button>`).join('')}</span>`;
+  h+=`<div class="paper form" id="dForm"><h2><span>RED FORM</span><span>W/T INTERCEPT</span></h2><div class="hd"><span>Call sign</span><span>${m.call}</span><span>Date</span><span>${m.date} MAR 1941</span><span>Time</span><span>${m.time} GMT</span><span>Freq</span><span>${m.freq} KC/S</span><span>Letters</span><span>${m.full.length} in preamble · you hold ${held}</span></div><div class="copy">${cp}</div><p class="pencil" style="font-size:12px;margin-top:8px">Tap a letter to put a gap before it.</p></div>`;
+  const c=CARDS[m.call]; h+=`<div class="paper" style="transform:rotate(-.5deg)"><h2><span>CARD · ${m.call}</span></h2><p>${c[0]}</p><p class="pencil">${c[1]}</p></div>`;
+  const rows=[m.date-1,m.date,m.date+1].map(d=>{const k=KEY[G.tab][d], sm=m.smudge&&G.tab===m.net&&d===m.keyDate, st=[...k.s]; if(sm) st[2]='▒';
+    return `<tr data-d="${d}" class="${m.set&&m.set.net===G.tab&&m.set.d===d?'pick':''}"><td>${d} MAR</td><td>${k.w.join(' ')}</td><td>${st.join(' ')}</td><td>${k.p.join(' ')}</td><td>${k.k.join(' ')}</td></tr>`}).join('');
+  h+=`<div class="paper" id="dBinder"><div class="tabs2">${N.nets.map(n=>`<button class="${n}" data-tab="${n}" aria-selected="${n===G.tab}">${NETN[n]}</button>`).join('')}</div><table class="key"><thead><tr><th>Date</th><th>Wheels</th><th>Start</th><th>Plugs</th><th>Ident</th></tr></thead><tbody>${rows}</tbody></table><p class="pencil" style="font-size:12px;margin-top:6px">Tap a row to set the machine.</p></div>`;
+  const notes=[]; if(G.night>=2) notes.push('The boxed first group names the key. Match its last three letters to IDENT.'); if(G.night>=3) notes.push('Keys change at midnight Berlin time, one hour ahead of GMT. Logged after 2300: use tomorrow\'s row.'); if(G.night>=3) notes.push('Expect dummy traffic.'); if(G.night>=4) notes.push('A ▒ on a sheet is a lost letter. Step that wheel until the tape reads.');
+  if(notes.length) h+=`<div class="paper notice" id="dNotice" style="transform:rotate(.5deg)"><h2><span>STANDING NOTICES</span></h2>${notes.map((n,i)=>`<p>${i+1}. ${n}</p>`).join('')}</div>`;
+  const s=m.set; let out='', eng='';
+  if(s&&m.ran){ const o=decode(m), sc=score(m,o); out=[...o].map(ch=>ch==='X'?'<span class="x">X</span>':ch==='·'?'<span class="gap">·</span>':ch).join('');
+    eng=m.plain&&sc>=.85?`Hut 3 reads: “${m.eng}”`:m.plain&&sc>=.5?'German in places, mush in others. Nearly there.':'' }
+  h+=`<div class="typex" id="dTypex"><div class="lbl">Typex · ${s?'wheels set to '+NETN[s.net]+' '+s.d+' MAR':'not set'}</div><div class="wheels">${[0,1,2].map(i=>`<div class="wh"><span class="lbl">${s?'Wheel '+s.w[i]:'Wheel'}</span><div class="win">${s?s.s[i]:'–'}</div><div class="ud"><button data-wi="${i}" data-wd="-1" aria-label="Wheel ${i+1} back" ${s?'':'disabled'}>▼</button><button data-wi="${i}" data-wd="1" aria-label="Wheel ${i+1} on" ${s?'':'disabled'}>▲</button></div></div>`).join('')}</div>
+   <div class="lbl">Plugboard · ${s?(s.p.length?s.p.join(' '):'no cables in'):'set the wheels first'}</div><div class="plugs" id="dPlug">${['QWERTZUIO','ASDFGHJK','PYXCVBNML'].map(r=>`<div class="pr">${[...r].map(L=>{const i=s?s.p.findIndex(q=>q.includes(L)):-1; return `<button class="sock" data-pl="${L}" ${s?'':'disabled'} aria-label="Socket ${L}${i>=0?', cabled to '+s.p[i].replace(L,''):''}"><b>${L}</b><i></i></button>`}).join('')}</div>`).join('')}<svg id="cab" aria-hidden="true"></svg></div>
+   <button class="run" id="dRun" ${s&&!m.verdict?'':'disabled'}>${m.ran?'Tape running live':'Run the tape'}</button><div class="out" id="dOut" aria-live="polite">${out}</div><div class="eng">${eng}</div></div>`;
+  h+=`<div class="verd" id="dVerd"><button data-v="pass" class="${m.verdict==='pass'?'sel':''}" ${m.ran&&!m.verdict?'':'disabled'}>Pass to Hut 3</button>${G.night>=3?`<button data-v="bin" class="${m.verdict==='bin'?'sel':''}" ${m.ran&&!m.verdict?'':'disabled'}>Bin as dummy</button>`:''}</div>`;
+  if(G.msgs.every(x=>x.verdict)) h+=`<button class="run" id="dEnd">End of shift</button>`;
+  body.innerHTML=h; drawCables();
+}
+const COL=['#c0392b','#3f8fc0','#d1a626','#6f9440','#b06a2a'];
+function drawCables(live){ const bd=$('dPlug'), sv=$('cab'); if(!bd||!sv) return; const m=G.msgs[G.di], s=m.set; if(!s){sv.innerHTML='';return}
+  const br=bd.getBoundingClientRect(), pos=L=>{const r=bd.querySelector(`[data-pl="${L}"] i`).getBoundingClientRect(); return [r.left+r.width/2-br.left,r.top+r.height/2-br.top]};
+  const head=(p,c)=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${c}" stroke="#000" stroke-width="2"/><circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#1a1a18"/><circle cx="${p[0]-3}" cy="${p[1]-3.5}" r="2.2" fill="rgba(255,255,255,.55)"/>`;
+  const cable=(a,b,c,loose)=>{ const sag=16+Math.abs(a[0]-b[0])*.2+Math.abs(a[1]-b[1])*.15, d=`M${a[0]} ${a[1]} Q${(a[0]+b[0])/2} ${Math.max(a[1],b[1])+sag} ${b[0]} ${b[1]}`;
+    return `<path d="${d}" fill="none" stroke="#000" stroke-width="8.5" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5" stroke-linecap="round" transform="translate(-1 -1.5)"/>${head(a,c)}${loose?`<circle cx="${b[0]}" cy="${b[1]}" r="8" fill="${c}" stroke="#000" stroke-width="2"/>`:head(b,c)}` };
+  let h=''; s.p.forEach((q,i)=>h+=cable(pos(q[0]),pos(q[1]),COL[i%5]));
+  const nc=COL[s.p.length%5]; if(live) h+=cable(pos(live.from),live.to,nc,true); else if(m.sel){const p=pos(m.sel); h+=cable(p,[p[0]+14,p[1]+30],nc,true)}
+  sv.innerHTML=h }
+let pd=null;
+body.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-pl]'), m=G.msgs[G.di]; if(!b||!m.set||m.verdict) return; e.preventDefault(); const L=b.dataset.pl, i=m.set.p.findIndex(q=>q.includes(L));
+  if(i>=0){ m.set.p.splice(i,1); m.sel=null; clack(true); const y=scrollY; renderDesk(); scrollTo(0,y); return }
+  pd={from:L,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; drawCables({from:L,to:[e.clientX-$('dPlug').getBoundingClientRect().left,e.clientY-$('dPlug').getBoundingClientRect().top]}) });
+addEventListener('pointermove',e=>{ if(!pd||e.pointerId!==pd.id) return; if(Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8) pd.moved=true; const br=$('dPlug').getBoundingClientRect(); drawCables({from:pd.from,to:[e.clientX-br.left,e.clientY-br.top]}) });
+const pdEnd=e=>{ if(!pd||e.pointerId!==pd.id) return; const m=G.msgs[G.di], el=document.elementFromPoint(e.clientX,e.clientY), t=el&&el.closest('[data-pl]'), L=t&&t.dataset.pl, free=x=>x&&!m.set.p.some(q=>q.includes(x)), from=pd.from, moved=pd.moved; pd=null;
+  if(moved){ if(L&&L!==from&&free(L)){m.set.p.push(from+L); clack(true)} m.sel=null }
+  else if(m.sel&&m.sel!==from&&free(m.sel)){ m.set.p.push(m.sel+from); m.sel=null; clack(true) }
+  else m.sel=m.sel===from?null:from;
+  const y=scrollY; renderDesk(); scrollTo(0,y) };
+addEventListener('pointerup',pdEnd); addEventListener('pointercancel',pdEnd); addEventListener('resize',()=>drawCables());
+body.addEventListener('click',e=>{ const m=G.msgs[G.di], t=e.target.closest('button,tr'); if(!t) return; const d=t.dataset;
+  if(d.mi!==undefined){G.di=+d.mi; G.tab=G.msgs[G.di].set?G.msgs[G.di].set.net:G.tab}
+  else if(d.tab){G.tab=d.tab}
+  else if(d.d&&!m.verdict){ const k=KEY[G.tab][+d.d], st=[...k.s]; if(m.smudge&&G.tab===m.net&&+d.d===m.keyDate) st[2]='A'; m.set={net:G.tab,d:+d.d,w:k.w,s:st,p:[]}; m.sel=null }
+  else if(d.ci!==undefined&&!m.verdict){ const i=+d.ci; if(m.copy[i]==='·') m.copy.splice(i,1); else m.copy.splice(i,0,'·') }
+  else if(d.wi!==undefined&&m.set&&!m.verdict){ const i=+d.wi; m.set.s[i]=ABC[(ABC.indexOf(m.set.s[i])+ +d.wd+26)%26] }
+  else if(t.id==='dRun'){ m.ran=true; clack(true) }
+  else if(d.pl!==undefined){ return }
+  else if(d.v){ m.verdict=d.v; const nx=G.msgs.findIndex(x=>!x.verdict); if(nx>=0){G.di=nx; renderDesk(); scrollTo(0,0); return} }
+  else if(t.id==='dEnd'){ report(); return }
+  else return;
+  const y=scrollY; renderDesk(); scrollTo(0,y);
+});
+function report(){ G.phase='report'; let h='', good=0;
+  for(const m of G.msgs){ const sc=m.set?score(m,decode(m)):0, pct=Math.round(sc*100); let ok,txt;
+    if(m.dummy){ ok=m.verdict==='bin'; txt=ok?'Dummy traffic. Correctly binned.':'Dummy traffic. You sent Hut 3 a page of nonsense.' }
+    else if(m.verdict==='bin'){ ok=false; txt=`Binned, but it was real: “${m.eng}”` }
+    else { ok=sc>=.85; txt=ok?`Clean to Hut 3: “${m.eng}”`:`Passed, but Hut 3 could read only ${pct}% of it.` }
+    if(ok) good++; h+=`<p><b class="${ok?'ok':'no'}">${m.call} ${m.time} ${ok?'✓':'✗'}</b><br>${txt}${m.dropped?` <span class="pencil">(${m.dropped} dropped at the radio)</span>`:''}</p>` }
+  show(`<h1>NIGHT ${G.night} · REPORT</h1><p class="pg" style="font-family:var(--label)">${good} OF ${G.msgs.length} HANDLED RIGHT</p>${h}<div class="btns"><button class="alt" id="ra">Same night</button><button id="rn">Continue</button></div>`);
+  $('ra').onclick=()=>briefRadio(); $('rn').onclick=()=>{ const H=HISTORY[G.night]; show(`<h1>${H[0]}</h1>${H[1].map(p=>`<p>${p}</p>`).join('')}<div class="btns"><button id="hn">${G.night<4?'Night '+(G.night+1):'Finish'}</button></div>`,'hist');
+    $('hn').onclick=()=>{ if(G.night<4){G.night++; save(); briefRadio()} else { G.night=1; save(); show(`<h1>END OF THE MOCKUP</h1><p>Four nights is all there is so far. Every control on the receiver and every paper on the desk has now been switched on.</p><div class="btns"><button id="re">Back to the start</button></div>`); $('re').onclick=title } } } }
+$('help1').onclick=()=>{ if(G.phase==='radio'||G.phase==='brief-radio'){ const p=G.phase; G.phase='brief-radio'; pages(TUT['r'+G.night].map(x=>({...x,go:'Back to the set'})),()=>{G.phase=p}) } };
+$('help2').onclick=()=>{ G.phase='brief-desk'; pages(TUT['d'+G.night].map(x=>({...x,go:'Back to work'})),()=>{G.phase='desk'}) };
+
+/* ================= RADIO CONTROLS ================= */
+let kp=null; const tune=$('tune');
+tune.addEventListener('pointerdown',e=>{e.preventDefault(); tune.setPointerCapture(e.pointerId); kp={id:e.pointerId,x:e.clientX,y:e.clientY}});
+tune.addEventListener('pointermove',e=>{ if(!kp||e.pointerId!==kp.id) return; const d=(e.clientX-kp.x)-(e.clientY-kp.y); kp.x=e.clientX; kp.y=e.clientY; RS.knob=clamp(RS.knob+d*.2,0,100)});
+const up=e=>{ if(kp&&e.pointerId===kp.id) kp=null }; tune.addEventListener('pointerup',up); tune.addEventListener('pointercancel',up);
+document.querySelectorAll('.sk').forEach(el=>{ let p=null; const k=el.dataset.k;
+  el.addEventListener('pointerdown',e=>{ if(!has(k)) return; e.preventDefault(); el.setPointerCapture(e.pointerId); p={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  el.addEventListener('pointermove',e=>{ if(!p||e.pointerId!==p.id) return; const d=(e.clientX-p.x)-(e.clientY-p.y); p.x=e.clientX; p.y=e.clientY; RS[k]=clamp(RS[k]+d*.06,0,10)});
+  const u=e=>{ if(p&&e.pointerId===p.id) p=null }; el.addEventListener('pointerup',u); el.addEventListener('pointercancel',u) });
+$('coil').addEventListener('pointerdown',e=>{ if(!has('coil')) return; e.preventDefault(); RS.coil=RS.coil==='A'?'B':'A'; $('coilV').textContent=RS.coil; clack(true) });
+kb.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]'); if(!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),90); type(b.dataset.k)});
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey||G.phase!=='radio') return; const k=e.key.toUpperCase();
+  if(k.length===1&&k>='A'&&k<='Z'){type(k); const b=kb.querySelector(`[data-k="${k}"]`); b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),90)}
+  else if(e.key==='ArrowLeft') RS.knob=clamp(RS.knob-1.5,0,100); else if(e.key==='ArrowRight') RS.knob=clamp(RS.knob+1.5,0,100) });
+addEventListener('contextmenu',e=>e.preventDefault()); addEventListener('resize',()=>{RS.W=strip.clientWidth});
+
+/* ================= RADIO LOOP ================= */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; RS.t+=dt; const t=RS.t, run=G.phase==='radio', N=NIGHTS[G.night], m=run?G.msgs[RS.q]:null;
+  let lvl=.55, tuneC=1, e=0, eff=0, raw=0;
+  if(m){
+    m.f=m.nom+Math.sin(t*(G.night<3?.22:.3)+m.ph)*N.drift;
+    if(!m.started&&t>=m.at){ m.started=true; keyMorse(m,m.call); RS.next=t+2.3 }
+    if(m.started&&m.sp<m.full.length&&t>=RS.next){
+      if(m.sp===m.qsyAt){ m.band='B'; m.nom=m.nomB; band.insertAdjacentHTML('beforeend',`<span class="mark" style="left:${m.nomB*12+1}px">${m.call}·B</span>`) }
+      const ch=m.full[m.sp], el=document.createElement('span'); el.className='l'; el.textContent=ch; strip.appendChild(el);
+      RS.letters.push({ch,el,x:RS.W+30,done:false,shown:ch,flick:0}); keyMorse(m,ch);
+      RS.next=t+N.iv*(m.sp<5?1.25:1)*(m.sp%5===4?1.9:1); m.sp++;
+    }
+    if(has('sel')){ if(!RS.intOn&&t>RS.nextInt){RS.intOn=true; RS.intEnd=t+4+R()*3} if(RS.intOn&&t>RS.intEnd){RS.intOn=false; RS.nextInt=t+8+R()*7} }
+    const S=has('gain')?1+.33*Math.sin(t*.19+1)+.08*Math.sin(t*.6):1; lvl=S*RS.gain/5;
+    const w=12-(has('sel')?RS.sel*.75:0); tuneC=clamp(1-(Math.abs(RS.knob-m.f)-2.6)/w,0,1)*(RS.coil===m.band?1:0);
+    const lvC=lvl<.65?lvl/.65:lvl>1.3?Math.max(0,1-(lvl-1.3)/.6):1;
+    e=has('bfo')?RS.bfo-(5+2.3*Math.sin(t*.21+2)+.6*Math.sin(t*.67)):0; const pC=clamp(1-(Math.abs(e)-.8)/2.5,0,1);
+    eff=RS.intOn?clamp(1-RS.sel/7,0,1):0; raw=m.started?tuneC*lvC*pC*(1-.9*eff):0;
+  }
+  RS.hist.push([t,raw]); while(RS.hist.length>2&&RS.hist[1][0]<t-.85) RS.hist.shift();
+  RS.vis+=(Math.max(raw,RS.hist[0][1])-RS.vis)*(1-Math.exp(-dt*12));
+  const c=RS.vis, blur=Math.pow(1-c,1.2)*5, hot=lvl>1.3&&tuneC>.3, faint=lvl<.65?Math.max(.18,lvl/.65):1, dbl=Math.abs(e)>.8?e*3.2:0;
+  for(let i=RS.letters.length-1;i>=0;i--){ const l=RS.letters[i]; if(run) l.x-=RS.speed*dt;
+    if(l.x<-12){ if(!l.done&&m){m.dropped++; renderPad(true)} l.el.remove(); RS.letters.splice(i,1); continue }
+    let showc=l.ch; if(!l.done&&c<.78){ if(t>l.flick){ const p=(.82-c)*1.15; l.shown=R()<p?(c<.3&&R()<.5?pick(ABC):pick(LOOK[l.ch])):l.ch; l.flick=t+.1+R()*.32 } showc=l.shown } else l.shown=l.ch;
+    if(l.el.textContent!==showc) l.el.textContent=showc;
+    l.el.style.transform=`translateX(${l.x.toFixed(1)}px)`;
+    if(!l.done){ l.el.style.filter=blur<.15&&!hot?'':`blur(${(blur+(hot?1.6:0)).toFixed(2)}px)`;
+      l.el.style.textShadow=hot?'0 0 22px #fff,0 0 34px #ffb44a':dbl?`${dbl.toFixed(1)}px 0 0 rgba(255,213,150,.75),0 0 10px rgba(255,180,74,.8)`:'';
+      l.el.style.opacity=Math.max(.1,faint*(tuneC>0||c>.1?1:.1))*(c<.6?.55+R()*.45:1) } else {l.el.style.filter='';l.el.style.opacity=.45}
+  }
+  const cur=run&&current(); caret.style.opacity=cur?1:0; if(cur) caret.style.transform=`translateX(${cur.x.toFixed(1)}px)`;
+  tape.classList.toggle('jam',eff>.3&&run);
+  if(m&&m.started&&m.sp===m.full.length&&!RS.letters.length){ if(!RS.endAt) RS.endAt=t+.8; else if(t>RS.endAt){ RS.endAt=0; if(RS.q<G.msgs.length-1) cue(RS.q+1,t+3.5); else briefDesk() } }
+  const hdr=!run?null:!m.started?`NIGHT ${G.night} · ${m.call} COMING UP`:`${m.call} · ${m.time} · ${m.full.length} LETTERS`; if(hdr&&hdr!==RS.hdr){RS.hdr=hdr; $('hdr').textContent=hdr}
+
+  RS.tw+=((R()-.5)*(eff>.3?.4:.07)-RS.tw)*Math.min(1,dt*14);
+  const mv=clamp((run&&m&&m.started?lvl*tuneC:.5)/2+RS.tw,0,1); needle.setAttribute('transform',`rotate(${(-48+mv*96).toFixed(1)} 100 104)`);
+  const on=run&&m&&m.started;
+  $('lSig').className='lamp'+(!on?' a':hot?' r':lvl>=.65&&tuneC>.6?' g':' a'); $('lInt').className='lamp'+(run&&RS.intOn?(eff>.3?' r':' a'):''); $('lNote').className='lamp'+(on&&Math.abs(e)>.8?' a':'');
+  $('knob').style.transform=`rotate(${(RS.knob*2.7-135).toFixed(1)}deg)`; band.style.transform=`translateX(${(-RS.knob*12).toFixed(1)}px)`; tune.setAttribute('aria-valuenow',Math.round(RS.knob));
+  for(const [id,k] of [['kGain','gain'],['kSel','sel'],['kBfo','bfo']]) $(id).firstElementChild.style.transform=`rotate(${(RS[k]*27-135).toFixed(1)}deg)`;
+  if(A){ const n2=A.C.currentTime;
+    A.stat.gain.setTargetAtTime(run?.03+(1-tuneC)*.25+(hot?.1:0):0,n2,.05); A.osc.frequency.setTargetAtTime(clamp(650+e*85,220,1400),n2,.05);
+    A.tone.gain.setTargetAtTime(run?(.03+.2*raw)*Math.min(1.4,lvl):0,n2,.04); A.jam.gain.setTargetAtTime(run&&RS.intOn?.01+.1*eff:0,n2,.03) }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({night:G.night}));
+if(hot&&hot.ready) hot.ready(d=>{ if(d&&d.night>=1&&d.night<=4){G.night=d.night|0} title() }); else title();
+})();
+</script>
+</body>
+</html>

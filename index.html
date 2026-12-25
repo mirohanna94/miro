@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Miro: Launcher</title>
-<meta name="description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop and Curmudgeon, all in one place.">
+<meta name="description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop, Curmudgeon and Chatter, all in one place.">
 <meta name="theme-color" content="#031207">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Miro: Launcher">
-<meta property="og:description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop and Curmudgeon, all in one place.">
+<meta property="og:description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop, Curmudgeon and Chatter, all in one place.">
 <meta property="og:url" content="https://mirohanna94.github.io/miro/">
 <meta property="og:image" content="https://mirohanna94.github.io/miro/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="miro-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="miro-180.png">
 <style>
-/* Same world as Root: a monochrome CRT terminal, green or amber. Six still tiles, two across, three down. */
+/* Same world as Root: a monochrome CRT terminal, green or amber. Seven still tiles, two across. */
 @font-face{font-family:"VT323";src:url("vt323.woff2") format("woff2");font-display:swap}
 :root{color-scheme:dark;--fg:#4dff88;--dim:#23a352;--bg:#031207;
   --tint:color-mix(in srgb,var(--fg) 13%,transparent);--mono:"VT323",ui-monospace,Menlo,Consolas,monospace}
@@ -194,7 +194,20 @@ umbrella:B(`
 .......##.......
 .......##..#....
 .......##..#....
-........###.....`)
+........###.....`),
+headset:B(`
+....########....
+..##........##..
+.#............#.
+.#............#.
+.#............#.
+###..........###
+###..........###
+###..........###
+###..........###
+###..........###
+.#............#.
+................`)
 };
 const NS="http://www.w3.org/2000/svg";
 function iconSvg(name){
@@ -213,7 +226,8 @@ const PROJECTS=[
   {name:"Pharmacy Update",icon:"mortar",url:"https://mirohanna94.github.io/Pharmacy-Update/",blurb:"New studies and guidelines, weekly."},
   {name:"Chill Pill",icon:"capsule",url:"https://mirohanna94.github.io/Over-the-Counter/",blurb:"A pharmacy shift game."},
   {name:"Barhop",icon:"martini",url:"https://barhop.abed-ef.workers.dev/",blurb:"Cocktails, mapped."},
-  {name:"Curmudgeon",icon:"umbrella",url:"https://mirohanna94.github.io/Curmudgeon/",blurb:"One old man, one umbrella, too many kids."}
+  {name:"Curmudgeon",icon:"umbrella",url:"https://mirohanna94.github.io/Curmudgeon/",blurb:"One old man, one umbrella, too many kids."},
+  {name:"Chatter",icon:"headset",url:"https://mirohanna94.github.io/miro/chatter/",blurb:"Copy enemy Morse, then decode it."}
 ];
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
