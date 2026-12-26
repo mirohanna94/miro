@@ -150,6 +150,35 @@ function standAside(result, knownApp) {
 }
 function isFrame() { return state.guard.capability === 'frame'; }
 function hiddenGrace() { return isFrame() ? FRAME_HIDDEN_GRACE : state.slept ? HIDDEN_GRACE : AWAY_GRACE; }
+// MIRO: never come back over a game. The TV cannot say that a plug is on screen, only which boxes are switched on, so:
+// with a box on, our screen stays away; if the TV will not say, it stays away too. Coming back from an app is refused
+// only when a box woke up since the app was opened, which is what switching from Netflix to a console looks like.
+function liveBoxes(cb) {
+  var done = false;
+  function end(v) { if (!done) { done = true; clearTimeout(timer); cb(v); } }
+  var timer = setTimeout(function () { end(null); }, 1500);
+  try {
+    tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) {
+      end((v.connected || []).filter(function (s) { return s.type === 'HDMI'; }).map(function (s) { return s.number; }).sort().join(','));
+    }, function () { end(null); });
+  } catch (e) { end(null); }
+}
+var askedBoxes = false;
+function returnIfFree(why, fromApp) {
+  if (askedBoxes) { return; }
+  askedBoxes = true;
+  var epoch = state.epoch;
+  liveBoxes(function (live) {
+    askedBoxes = false;
+    var known = live === null ? state.toldLive : live;   // the screen's own last report stands in when the watcher cannot ask
+    state.live = known === undefined ? null : known;
+    if (epoch !== state.epoch || state.leaving || state.selfVisible) { return; }
+    var ok = known === '' || (fromApp && typeof known === 'string' && known.split(',').every(function (n) { return (state.liveAtOpen || '').split(',').indexOf(n) >= 0; }));
+    if (ok) { launchSelf(why); return; }
+    block('a box is switched on: ' + known);
+    if (fromApp) { state.watched = null; state.seen = false; resetWatchedTiming(); }
+  });
+}
 // MIRO: turning the TV on should land on the home screen at once, not after the minute, so notice when it was off.
 var lastTick = 0, powerAt = 0;
 function noticeSleep(now) {
@@ -183,7 +212,7 @@ function bootLaunch() {
   bootTimer = setTimeout(function () {
     if (!watcherEnabled() || state.leaving) { return; }
     if (state.guard.capability === 'unknown') { launchNow('boot (TV type unknown)'); }
-    else if (!isFrame()) { launchSelf('boot'); }
+    else if (!isFrame()) { returnIfFree('boot', false); }
   }, Math.max(0, bootUntil - Date.now()));
 }
 function permitted() {
@@ -323,7 +352,7 @@ function tick() {
         if (watched.visible) { state.seen = true; state.watchedHiddenSince = 0; }
         else if (state.seen) {
           if (!state.watchedHiddenSince) { state.watchedHiddenSince = Date.now(); }
-          if (!isFrame() || Date.now() - state.watchedHiddenSince >= FRAME_HIDDEN_GRACE) { launchSelf('home pressed in ' + id); }
+          if (!isFrame() || Date.now() - state.watchedHiddenSince >= FRAME_HIDDEN_GRACE) { returnIfFree('home pressed in ' + id, true); }
         } else if (watched.running) {
           state.watchedRan = true; state.watchedStoppedSince = 0;
           if (Date.now() - (state.unseenScanAt || 0) >= UNSEEN_SCAN) {
@@ -358,7 +387,7 @@ function tick() {
       if (!valid()) { done(); return; }
       // A failed status reads as "not running" except on Frame TVs, where any gap blocks a
       // relaunch. The TV's API can stall for seconds while Samsung Home loads.
-      if ((result.complete || !isFrame()) && !standAside(result)) { launchSelf('covered without an app'); }
+      if ((result.complete || !isFrame()) && !standAside(result)) { returnIfFree('covered without an app', false); }
       done();
     });
   });
@@ -432,7 +461,9 @@ module.exports.onStart = function () {
         if (trace && typeof trace.script_at === 'number' && Array.isArray(trace.marks) && trace.marks.length <= 32) { state.startup = trace; }
       } catch (e) { /* Ignore malformed diagnostics. */ }
     }
+    if (typeof query.live === 'string') { state.toldLive = query.live; }
     if (url.pathname === '/watch' && watcherEnabled()) {
+      state.liveAtOpen = state.toldLive || '';
       invalidate('app launch requested');
       state.watched = query.id || null; state.seen = false; state.leaving = false;
       resetWatchedTiming(); state.watchAt = Date.now();

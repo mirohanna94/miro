@@ -14,7 +14,7 @@ window.TV = (function () {
     { k: 'wave', t: 'Under the Wave off Kanagawa', by: 'Katsushika Hokusai, about 1830', at: '50% 40%', dark: 'lc', z: 1.07 },
     { k: 'train', t: 'Arrival of the Normandy Train', by: 'Claude Monet, 1877', at: '50% 45%' },
     { k: 'bedroom', t: 'The Bedroom', by: 'Vincent van Gogh, 1889', at: '50% 40%', dark: 'lc' },
-    // clip: a short loop in clips/ that plays over the still. Filmed by Mike Toillion for NASA in Kobuk Valley National Park; slowed four times and looped here
+    // clip: a short loop in clips/ that plays over the still. Filmed by Mike Toillion for NASA in Kobuk Valley National Park; slowed nine times, smoothed and looped here
     { k: 'aurora', t: 'Northern Lights', by: 'Kobuk Valley, Alaska, 2025', at: '50% 50%', clip: true }
   ];
   // How light each painting is, in 32 by 18 squares from 0 to f, so lettering can be dark on pale parts and white on dark ones

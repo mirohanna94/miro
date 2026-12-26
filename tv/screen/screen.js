@@ -23,16 +23,18 @@
   // a short looping clip sits over its own still picture, and only runs while this screen is the one being watched
   function roll(a) {
     var v = $('clip');
-    if (!a.clip) { if (!v.hidden) { v.pause(); v.hidden = true; v.removeAttribute('src'); v.load(); } return; }
+    if (!a.clip || SYS.watching() || document.hidden) { return drop(); }
     var s = 'clips/' + a.k + '.mp4'; if (v.getAttribute('src') !== s) { v.hidden = true; v.muted = true; v.onplaying = function () { v.hidden = false; }; v.src = s; }
     play();
   }
+  // the TV has one video channel for clips and consoles alike, so the clip is let go of entirely, never just paused
+  function drop() { var v = $('clip'); if (!v.getAttribute('src')) { return; } v.pause(); v.hidden = true; v.removeAttribute('src'); v.load(); }
   function play() {
-    var v = $('clip'), p; if (!v.getAttribute('src')) { return; }
-    if (document.hidden || SYS.watching()) { v.pause(); return; }
+    var v = $('clip'), p;
     p = v.play(); if (p && p.catch) { p.catch(function () { /* the still picture stays */ }); }
   }
-  document.addEventListener('visibilitychange', play); SYS.onwatch(play);
+  function reroll() { roll(TV.art(C)); }
+  document.addEventListener('visibilitychange', reroll); SYS.onwatch(reroll);
 
   function draw() {
     var a = TV.art(C), src = a.src || 'art/' + a.k + '.jpg', p = $('pic');
@@ -102,7 +104,7 @@
   var beat = 0;
   setInterval(function () { if (document.hidden || SYS.watching()) { return; } if (!$('card').hidden || ++beat % 4 === 0) { hello(false); } }, 5000);
 
-  function relook() { SYS.look(seen, function (s) { if (!s) { return; } var ch = JSON.stringify(s) !== JSON.stringify(seen); seen = s; save('tv.seen', s); if (ch) { draw(); } hello(ch || !saved.ver); }); }
+  function relook() { SYS.look(seen, function (s) { if (!s) { return; } var ch = JSON.stringify([s.apps, s.hdmi]) !== JSON.stringify([seen.apps, seen.hdmi]) || JSON.stringify(s.note) !== JSON.stringify(seen.note); seen = s; save('tv.seen', s); if (ch) { draw(); } hello(ch || !saved.ver); }); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { SYS.tell('/home'); bare(false); awake(); tick(); relook(); } });
 
   // ---- the remote
