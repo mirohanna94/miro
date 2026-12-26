@@ -1,3 +1,4 @@
 The Home button watcher in service/ is from AeroTizen (MIT, see service/LICENSE-AeroTizen).
 The app-launching and plug rules in screen/system.js follow Clean TV Home and AeroTizen (both MIT).
+Northern lights: NASA/Mike Toillion, svs.gsfc.nasa.gov/15077, shortened and slowed.
 Paintings: Art Institute of Chicago, public domain (CC0). Fonts: EB Garamond and Hanken Grotesk (SIL OFL).

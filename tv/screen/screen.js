@@ -16,13 +16,28 @@
   // two short lines sit better in a ball than one long one
   function word(t) { var b = document.createElement('b'); t.split(t.length > 8 ? ' ' : '\n').forEach(function (x, i) { if (i) { b.appendChild(document.createElement('br')); } b.appendChild(document.createTextNode(x)); }); return b; }
   // the glass shows the painting behind it, so it is painted again only when one of them changes
-  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.ball,.plug,.tool')); }
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k], a.clip); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.ball,.plug,.tool')); }
   $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
+
+  // a short looping clip sits over its own still picture, and only runs while this screen is the one being watched
+  function roll(a) {
+    var v = $('clip');
+    if (!a.clip) { if (!v.hidden) { v.pause(); v.hidden = true; v.removeAttribute('src'); v.load(); } return; }
+    var s = 'clips/' + a.k + '.mp4'; if (v.getAttribute('src') !== s) { v.hidden = true; v.muted = true; v.onplaying = function () { v.hidden = false; }; v.src = s; }
+    play();
+  }
+  function play() {
+    var v = $('clip'), p; if (!v.getAttribute('src')) { return; }
+    if (document.hidden || SYS.watching()) { v.pause(); return; }
+    p = v.play(); if (p && p.catch) { p.catch(function () { /* the still picture stays */ }); }
+  }
+  document.addEventListener('visibilitychange', play); SYS.onwatch(play);
 
   function draw() {
     var a = TV.art(C), src = a.src || 'art/' + a.k + '.jpg', p = $('pic');
     if (shown !== src) { shown = src; p.src = src; }
+    roll(a);
     p.style.objectPosition = a.at; p.style.transform = a.z ? 'scale(' + a.z + ')' : '';
     var dk = a.dark || ''; $('label').className = dk.indexOf('l') < 0 ? '' : 'dark'; if (a.k !== 'own') { $('clock').className = dk.indexOf('c') < 0 ? '' : 'dark'; }
     $('label').hidden = !C.label || !a.t; $('label').innerHTML = '';

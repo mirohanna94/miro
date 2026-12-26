@@ -2,11 +2,11 @@
 // painted when the painting or the buttons change and never again, so moving around costs the TV nothing.
 window.GLASS = (function () {
   'use strict';
-  var W = 1920, H = 1080, PAD = 36, src = document.createElement('canvas'), ready = false, light = null;
+  var W = 1920, H = 1080, PAD = 36, src = document.createElement('canvas'), ready = false, light = null, flat = false;
 
   // the same crop of the painting that is on the screen, with the same shade over it
-  function look(img, at, z, grid) {
-    light = grid;
+  function look(img, at, z, grid, moving) {
+    light = grid; flat = !!moving;   // over a clip the glass is a plain clear ring: a bent still would not match the picture moving behind it
     ready = false; if (!img.naturalWidth) { return; }
     src.width = W; src.height = H;
     var c = src.getContext('2d'), k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
@@ -26,6 +26,7 @@ window.GLASS = (function () {
     v.width = w + PAD * 2; v.height = h + PAD * 2; c.translate(PAD, PAD);
 
     // soft shadow on the painting
+    if (!flat) {
     c.save(); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = r * .22; c.shadowOffsetY = r * .07; shape(c, 1, 1, w - 2, h - 2); c.fillStyle = '#333'; c.fill(); c.restore();
 
     // the bend: strong at the rim, gently magnified in the middle
@@ -38,6 +39,7 @@ window.GLASS = (function () {
       c.translate(w / 2, h / 2); c.scale(1 / sx, 1 / sy); c.translate(-cx, -cy); c.drawImage(src, 0, 0); c.restore();
     }
 
+    }
     // a hairline edge, and nothing painted inside: the glass is clear
     c.lineWidth = 1.25; c.strokeStyle = 'rgba(255,255,255,.62)'; shape(c, .6, .6, w - 1.2, h - 1.2); c.stroke();
     el.insertBefore(v, el.firstChild);

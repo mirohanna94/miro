@@ -6,7 +6,7 @@ window.SYS = (function () {
   // the watcher asks the TV about these by their store number
   var STORE = { 'org.tizen.netflix-app': '3201907018807', 'org.tizen.primevideo': '3201910019365', 'com.samsung.tv.aria-video': '3201807016597' }, YT = '111299001912';
   var HIDE = /service|emanual|companion|dummy|widget|klyq|MiroTvHome/i;
-  var say = function () {}, watching = false;
+  var say = function () {}, moved = function () {}, watching = false;
 
   function store(a) { return STORE[a.id] || (/^youtube$/i.test(a.n) ? YT : a.id); }
   function start() {
@@ -69,11 +69,11 @@ window.SYS = (function () {
       if (!s) { try { var m = tz.tvwindow.getSource('MAIN'); if (m && m.type === 'HDMI' && m.number === h.i) { s = m; } } catch (e) { /* none */ } }
       if (!s) { return say(h.name + ' is off or asleep. Turn it on, then try again.'); }
       function bad() { say(h.name + ' isn’t answering. Turn it on, then try again.'); }
-      try { tz.tvwindow.setSource(s, function () { tz.tvwindow.show(function () { watching = true; document.documentElement.className = 'input'; hint(true); }, bad, ['0px', '0px', '1920px', '1080px'], 'MAIN'); }, bad, 'MAIN'); } catch (e) { bad(); }
+      try { tz.tvwindow.setSource(s, function () { tz.tvwindow.show(function () { watching = true; document.documentElement.className = 'input'; hint(true); moved(); }, bad, ['0px', '0px', '1920px', '1080px'], 'MAIN'); }, bad, 'MAIN'); } catch (e) { bad(); }
     });
   }
   var ht;
   function hint(on) { var h = document.getElementById('hint'); clearTimeout(ht); h.hidden = !on; if (on) { ht = setTimeout(function () { h.hidden = true; }, 5000); } }
-  function unplug() { watching = false; document.documentElement.className = ''; hint(false); try { tz.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (e) { /* already hidden */ } }
-  return { real: !!(tz && tz.application), look: look, open: open, plug: plug, unplug: unplug, samsung: samsung, settings: settings, tell: tell, watching: function () { return watching; }, onsay: function (f) { say = f; } };
+  function unplug() { watching = false; document.documentElement.className = ''; hint(false); moved(); try { tz.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (e) { /* already hidden */ } }
+  return { real: !!(tz && tz.application), look: look, open: open, plug: plug, unplug: unplug, samsung: samsung, settings: settings, tell: tell, watching: function () { return watching; }, onsay: function (f) { say = f; }, onwatch: function (f) { moved = f; } };
 })();

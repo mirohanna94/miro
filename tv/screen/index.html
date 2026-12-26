@@ -12,6 +12,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#000}
 #tv{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#fff;font:600 30px/1.2 Hanken,sans-serif;transform-origin:0 0}
+#clip{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 #pic{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 /* top corners: the time, and the painting's name written straight on it. Dark on pale paintings, white on dark ones */
 #clock,#label{position:absolute;top:60px;font-family:Garamond,serif;font-weight:400;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.5),0 0 14px rgba(0,0,0,.45),0 0 34px rgba(0,0,0,.45)}
@@ -54,7 +55,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 </head>
 <body>
 <div id="tv">
-  <img id="pic" alt="">
+  <img id="pic" alt=""><video id="clip" muted loop playsinline hidden></video>
   <div id="clock"></div><div id="label"></div>
   <div id="dock"></div><div id="plugs"></div><div id="tools"></div>
   <div id="card" hidden>On your phone, open Miro, then TV, and type<b id="code"></b><span id="cardnote">Press Back when you’re done.</span></div>

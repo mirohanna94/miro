@@ -69,6 +69,7 @@ p{color:var(--dim);font-size:19px;margin-bottom:8px}
 #arts button{position:relative;aspect-ratio:16/10;border:2px solid var(--dim);border-radius:4px;overflow:hidden;padding:0;font-size:18px;line-height:1}
 #arts img{width:100%;height:100%;object-fit:cover;display:block}
 #arts button[aria-pressed="true"]{border-color:var(--fg);outline:3px solid var(--fg)}
+#arts .mv{position:absolute;right:5px;bottom:5px;font-size:15px;line-height:1;background:var(--bg);padding:3px 5px;border-radius:3px}
 #aname{margin:9px 0 0;color:var(--fg);min-height:1.2em}
 .row{display:flex;align-items:center;gap:8px;border:2px solid var(--dim);border-radius:4px;margin-bottom:7px;padding:3px 3px 3px 10px;min-height:52px}
 .row.on{border-color:var(--fg);background:var(--tint)}
@@ -133,7 +134,7 @@ const tog=(on,label,fn)=>{const b=mk("button","sq tog",on?"[on]":"[off]");b.type
 const line=(name,on,fn)=>{const r=mk("div","row"+(on?" on":""));r.append(mk("span","n",name),tog(on,name,fn));return r};
 function draw(){
   /* paintings */
-  const A=$("arts");A.replaceChildren(...TV.ART.map(a=>{const b=mk("button");b.type="button";b.setAttribute("aria-label",a.t+", "+a.by);b.setAttribute("aria-pressed",TV.art(cfg).k===a.k);const i=mk("img");i.src="screen/art/"+a.k+".jpg";i.alt="";i.loading="lazy";i.style.objectPosition=a.at;b.append(i);b.onclick=()=>{cfg.paint=a.k;cfg.day=TV.today();changed()};return b}));
+  const A=$("arts");A.replaceChildren(...TV.ART.map(a=>{const b=mk("button");b.type="button";b.setAttribute("aria-label",a.t+", "+a.by);b.setAttribute("aria-pressed",TV.art(cfg).k===a.k);const i=mk("img");i.src="screen/art/"+a.k+".jpg";i.alt="";i.loading="lazy";i.style.objectPosition=a.at;b.append(i);if(a.clip)b.append(mk("span","mv","\u25B6"));b.onclick=()=>{cfg.paint=a.k;cfg.day=TV.today();changed()};return b}));
   const o=mk("button","",cfg.own?"":"+ Your photo");o.type="button";o.setAttribute("aria-label","Use your own photo");o.setAttribute("aria-pressed",cfg.paint==="own");if(cfg.own){const i=mk("img");i.src=cfg.own;i.alt="";o.append(i)}
   o.onclick=()=>{if(cfg.own&&cfg.paint!=="own"){cfg.paint="own";changed()}else $("file").click()};A.append(o);
   const a=TV.art(cfg);$("aname").textContent=cfg.paint==="own"?"Your photo. Tap it again to change it.":a?a.t+", "+a.by:"";
