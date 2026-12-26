@@ -59,5 +59,13 @@ window.GLASS = (function () {
     shape(c, 1.5, 1.5, w - 3, h - 3); c.stroke();
     el.insertBefore(v, el.firstChild);
   }
-  return { look: look, make: make };
+  // is this part of the picture pale? Only a person's own photo needs asking, the paintings are marked already
+  function pale(x, y, w, h) {
+    try {
+      var d = src.getContext('2d').getImageData(x, y, w, h).data, t = 0, n = 0, i;
+      for (i = 0; i < d.length; i += 64) { t += .2126 * Math.pow(d[i] / 255, 2.2) + .7152 * Math.pow(d[i + 1] / 255, 2.2) + .0722 * Math.pow(d[i + 2] / 255, 2.2); n++; }
+      return t / n > .24;
+    } catch (e) { return false; }
+  }
+  return { look: look, make: make, pale: pale };
 })();

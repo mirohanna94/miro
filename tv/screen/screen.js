@@ -18,10 +18,10 @@
   var svg = function (p) { return '<svg viewBox="0 0 24 24">' + p + '</svg>'; }, TOOLS = {
     edit: svg('<path d="M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3"/>'),
     set: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'),
-    grid: svg('<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>')
+    home: svg('<path d="M4 11.5L12 4.5l8 7M6.5 10v9.5h11V10M10 19.5v-5h4v5"/>')
   };
   // the glass shows the painting behind it, so it is painted again only when one of them changes
-  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z); [].forEach.call(document.querySelectorAll('.app,.plug'), GLASS.make); }
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } [].forEach.call(document.querySelectorAll('.app,.plug'), GLASS.make); }
   $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
 
@@ -29,6 +29,7 @@
     var a = TV.art(C), src = a.src || 'art/' + a.k + '.jpg', p = $('pic');
     if (shown !== src) { shown = src; p.src = src; }
     p.style.objectPosition = a.at; p.style.transform = a.z ? 'scale(' + a.z + ')' : '';
+    var dk = a.dark || ''; $('label').className = dk.indexOf('l') < 0 ? '' : 'dark'; if (a.k !== 'own') { $('clock').className = dk.indexOf('c') < 0 ? '' : 'dark'; }
     $('label').hidden = !C.label || !a.t; $('label').innerHTML = '';
     if (a.t) { var i = document.createElement('i'); i.textContent = a.t; $('label').appendChild(i); $('label').appendChild(document.createTextNode(a.by)); }
     var A = $('apps'), P = $('plugs'); A.innerHTML = P.innerHTML = '';
@@ -47,8 +48,8 @@
     TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h) {
       var e = el('plug', ''); e.innerHTML = PLUG; e.appendChild(el('', '')).outerHTML = '<b></b>'; e.lastChild.textContent = h.name; P.appendChild(e); rows[1].push({ e: e, go: function () { SYS.plug(h); } });
     });
-    [['Edit', link, 'edit'], ['TV settings', SYS.settings, 'set'], ['Samsung', SYS.samsung, 'grid']].forEach(function (s, i) {
-      var e = el('plug tool' + (i || !rows[1].length ? '' : ' first'), ''); e.innerHTML = TOOLS[s[2]] + '<b>' + s[0] + '</b>'; P.appendChild(e); rows[1].push({ e: e, go: s[1] });
+    [['Edit', link, 'edit'], ['TV settings', SYS.settings, 'set'], ['Samsung Home', SYS.samsung, 'home']].forEach(function (s, i) {
+      var e = el((i < 2 ? 'plug tool' : 'plug') + (i || !rows[1].length ? '' : ' first'), ''); e.innerHTML = TOOLS[s[2]] + '<b>' + s[0] + '</b>'; P.appendChild(e); rows[1].push({ e: e, go: s[1] });
     });
     if (!used) { row = 0; col = [0, 0]; }   // start on the first app, even when the TV is slow to list them
     tick(); focus(); if ($('pic').complete) { glaze(); }

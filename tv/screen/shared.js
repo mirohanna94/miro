@@ -2,17 +2,18 @@
 window.TV = (function () {
   'use strict';
   // The paintings live next to this file and inside the TV app, so nothing loads over the internet.
-  // Pictures: Art Institute of Chicago, public domain (CC0). at: which part to keep when the edges are cropped
+  // Pictures: Art Institute of Chicago, public domain (CC0). at: which part to keep when the edges are cropped.
+  // dark: where the painting is pale, so the lettering is dark there (l: the title, c: the clock)
   var ART = [
-    { k: 'wheat', t: 'Stacks of Wheat (End of Summer)', by: 'Claude Monet, 1890–91', at: '50% 40%' },
-    { k: 'beach', t: 'The Beach at Sainte-Adresse', by: 'Claude Monet, 1867', at: '50% 45%' },
-    { k: 'rain', t: 'Paris Street; Rainy Day', by: 'Gustave Caillebotte, 1877', at: '50% 22%' },
-    { k: 'jatte', t: 'A Sunday on La Grande Jatte', by: 'Georges Seurat, 1884–86', at: '50% 30%' },
+    { k: 'wheat', t: 'Stacks of Wheat (End of Summer)', by: 'Claude Monet, 1890–91', at: '50% 40%', dark: 'lc' },
+    { k: 'beach', t: 'The Beach at Sainte-Adresse', by: 'Claude Monet, 1867', at: '50% 45%', dark: 'lc' },
+    { k: 'rain', t: 'Paris Street; Rainy Day', by: 'Gustave Caillebotte, 1877', at: '50% 22%', dark: 'c' },
+    { k: 'jatte', t: 'A Sunday on La Grande Jatte', by: 'Georges Seurat, 1884–86', at: '50% 30%', dark: 'c' },
     { k: 'pond', t: 'Water Lily Pond', by: 'Claude Monet, 1900', at: '50% 22%' },
     { k: 'lilies', t: 'Water Lilies', by: 'Claude Monet, 1906', at: '50% 40%' },
-    { k: 'wave', t: 'Under the Wave off Kanagawa', by: 'Katsushika Hokusai, about 1830', at: '50% 40%', z: 1.07 },
+    { k: 'wave', t: 'Under the Wave off Kanagawa', by: 'Katsushika Hokusai, about 1830', at: '50% 40%', dark: 'lc', z: 1.07 },
     { k: 'train', t: 'Arrival of the Normandy Train', by: 'Claude Monet, 1877', at: '50% 45%' },
-    { k: 'bedroom', t: 'The Bedroom', by: 'Vincent van Gogh, 1889', at: '50% 40%' }
+    { k: 'bedroom', t: 'The Bedroom', by: 'Vincent van Gogh, 1889', at: '50% 40%', dark: 'lc' }
   ];
   // First match on the app's name. bg and fg: the tile's colours
   var APPS = [
