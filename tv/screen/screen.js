@@ -4,7 +4,7 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* it still works, it just forgets */ } }
   var saved = load('tv.cfg', { ver: 0, cfg: null }), seen = load('tv.seen', null) || (preview ? TV.SAMPLE : { apps: [], hdmi: [] });
-  var C = TV.cfg(saved.cfg), rows = [[], []], row = 0, col = [0, 0], used = false, shown = '';
+  var C = TV.cfg(saved.cfg), rows = [[], [], []], row = 0, col = [0, 0, 0], used = false, shown = '';
 
   // the code that links a phone to this TV
   function code() {
@@ -16,7 +16,7 @@
   // two short lines sit better in a ball than one long one
   function word(t) { var b = document.createElement('b'); t.split(t.length > 8 ? ' ' : '\n').forEach(function (x, i) { if (i) { b.appendChild(document.createElement('br')); } b.appendChild(document.createTextNode(x)); }); return b; }
   // the glass shows the painting behind it, so it is painted again only when one of them changes
-  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.ball,.tool')); }
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.ball,.plug,.tool')); }
   $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
 
@@ -27,32 +27,31 @@
     var dk = a.dark || ''; $('label').className = dk.indexOf('l') < 0 ? '' : 'dark'; if (a.k !== 'own') { $('clock').className = dk.indexOf('c') < 0 ? '' : 'dark'; }
     $('label').hidden = !C.label || !a.t; $('label').innerHTML = '';
     if (a.t) { var i = document.createElement('i'); i.textContent = a.t; $('label').appendChild(i); $('label').appendChild(document.createTextNode(a.by)); }
-    var D = $('dock'), T = $('tools'); D.innerHTML = T.innerHTML = '';
-    rows = [[], []];
+    var D = $('dock'), P = $('plugs'), T = $('tools'); D.innerHTML = P.innerHTML = T.innerHTML = '';
+    rows = [[], [], []];
     TV.apps(C, seen).filter(function (x) { return x.on; }).forEach(function (x) {
       var e = el('ball', ''); e.appendChild(word(x.name)); D.appendChild(e);
       rows[0].push({ e: e, go: function () { SYS.open(x); } });
     });
-    var many = rows[0].length;
-    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h, i) {
-      var e = el('ball plug' + (i || !many ? '' : ' first') + (h.off ? ' off' : ''), ''); e.innerHTML = PLUG; e.appendChild(word(h.name)); D.appendChild(e);
-      rows[0].push({ e: e, go: function () { SYS.plug(h); } });
+    // the apps share one line: as big as fits, up to 172
+    var n = rows[0].length, gap = n > 8 ? 24 : 40, d = Math.min(172, Math.floor((1752 - gap * (n - 1)) / n));
+    D.style.gap = gap + 'px';
+    rows[0].forEach(function (r) {
+      var b = r.e.firstChild, long = Math.max.apply(null, b.innerText.split('\n').map(function (x) { return x.length; }));
+      r.e.style.width = r.e.style.height = d + 'px'; b.style.fontSize = Math.min(d * .19, d * .78 / (long * .56)) + 'px';
     });
-    // everything shares one line: as big as fits, up to 172
-    var n = rows[0].length, gap = n > 9 ? 22 : 32, split = many && many < n ? 56 : 0, d = Math.min(172, Math.floor((1752 - split - gap * (n - 1)) / n));
-    D.style.height = d + 'px';
-    rows[0].forEach(function (r, i) {
-      var b = r.e.querySelector('b'), long = Math.max.apply(null, b.innerText.split('\n').map(function (x) { return x.length; }));
-      r.e.style.width = r.e.style.height = d + 'px'; r.e.style.marginLeft = (i ? gap : 0) + (i && i === many ? split : 0) + 'px'; b.style.fontSize = Math.min(d * (i < many ? .19 : .165), d * .78 / (long * .56)) + 'px';
+    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h) {
+      var e = el('plug' + (h.off ? ' off' : ''), ''); e.innerHTML = PLUG + '<b></b>'; e.lastChild.textContent = h.name; P.appendChild(e);
+      rows[1].push({ e: e, go: function () { SYS.plug(h); } });
     });
     [['Edit', link], ['TV settings', SYS.settings], ['Samsung Home', SYS.samsung]].forEach(function (s) {
-      var e = el('tool', ''); e.innerHTML = '<b>' + s[0] + '</b>'; T.appendChild(e); rows[1].push({ e: e, go: s[1] });
+      var e = el('tool', ''); e.innerHTML = '<b>' + s[0] + '</b>'; T.appendChild(e); rows[2].push({ e: e, go: s[1] });
     });
-    if (!used) { row = 0; col = [0, 0]; }   // start on the first app, even when the TV is slow to list them
+    if (!used) { row = 0; col = [0, 0, 0]; }   // start on the first app, even when the TV is slow to list them
     tick(); focus(); if ($('pic').complete) { glaze(); }
   }
   function focus() {
-    if (!rows[row].length) { row = 1; }
+    if (!rows[row].length) { row = row === 1 ? 0 : row; } if (!rows[row].length) { row = 2; }
     col[row] = Math.max(0, Math.min(col[row], rows[row].length - 1));
     rows.forEach(function (r, i) { r.forEach(function (x, j) { x.e.classList.toggle('on', i === row && j === col[i]); }); });
   }
@@ -92,15 +91,23 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { SYS.tell('/home'); bare(false); awake(); tick(); relook(); } });
 
   // ---- the remote
+  // up and down go to whatever sits closest above or below
+  function step(by) {
+    var from = rows[row][col[row]].e, x = from.offsetLeft + from.offsetWidth / 2, to = row + by;
+    while (rows[to] && !rows[to].length) { to += by; }
+    if (!rows[to]) { return false; }
+    var best = 0, gap = 1e9; rows[to].forEach(function (r, i) { var g = Math.abs(r.e.offsetLeft + r.e.offsetWidth / 2 - x); if (g < gap) { gap = g; best = i; } });
+    row = to; col[to] = best; return true;
+  }
   function key(k) {
     if (SYS.watching()) { if (k === 'back') { SYS.unplug(); } return; }
     if (!$('card').hidden) { if (k === 'back' || k === 'ok') { link(false); } return; }
     awake(); used = true;
     if ($('tv').classList.contains('bare')) { bare(false); return; }   // the first press only brings things back
     if (k === 'left') { col[row]--; } else if (k === 'right') { col[row]++; }
-    else if (k === 'up') { if (row) { row = 0; } else { bare(true); } }
-    else if (k === 'down') { if (!row) { row = 1; col[1] = Math.min(2, Math.floor(col[0] / Math.max(1, rows[0].length) * 3)); } }
-    else if (k === 'back') { row = 0; col = [0, 0]; }
+    else if (k === 'up') { if (!step(-1)) { bare(true); } }
+    else if (k === 'down') { step(1); }
+    else if (k === 'back') { row = 0; col = [0, 0, 0]; }
     else if (k === 'ok') { rows[row][col[row]].go(); return; }
     focus();
   }

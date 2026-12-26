@@ -20,26 +20,29 @@ html,body{height:100%;overflow:hidden;background:#000}
 #label{right:84px;text-align:right;font-size:26px;line-height:1.3;max-width:680px}
 #label i{display:block;font-size:34px}
 #clock.dark,#label.dark{color:#17130e;text-shadow:0 0 3px rgba(255,250,240,.55),0 0 14px rgba(255,250,240,.5),0 0 34px rgba(255,250,240,.4)}
-/* one line of glass along the bottom, apps then plugs. glass.js paints the glass itself; these only place it */
-#dock{position:absolute;left:0;width:1920px;top:786px;display:flex;justify-content:center}
-.ball,.tool{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 16px rgba(0,0,0,.5)}
-.ball.dark,.tool.dark{color:#17130e;text-shadow:0 0 2px rgba(255,250,240,.5),0 0 16px rgba(255,250,240,.6)}
+/* apps, then the plugs under them. glass.js paints the glass itself; these only place it */
+#dock,#plugs,#tools{position:absolute;left:0;width:1920px;display:flex;justify-content:center}
+#dock{top:716px}
+#plugs{top:918px;gap:34px}
+#tools{top:1010px;gap:8px}
+.ball,.plug,.tool{position:relative;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 16px rgba(0,0,0,.5)}
+.ball.dark,.plug.dark,.tool.dark{color:#17130e;text-shadow:0 0 2px rgba(255,250,240,.5),0 0 16px rgba(255,250,240,.6)}
 .ball{border-radius:50%;line-height:1.06;letter-spacing:-.2px}
-.ball canvas,.tool canvas{position:absolute;left:-36px;top:-36px;pointer-events:none}
-.ball b,.tool b,.ball svg{position:relative;font-weight:500}
-.ball svg{width:20%;height:20%;margin-bottom:5%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-.ball.off b,.ball.off svg{opacity:.6}
+.plug{height:72px;min-width:210px;border-radius:36px;padding:0 32px 0 26px;gap:14px;font-size:28px;white-space:nowrap}
+.ball canvas,.plug canvas,.tool canvas{position:absolute;left:-36px;top:-36px;pointer-events:none}
+.ball b,.plug b,.tool b,.plug svg{position:relative;font-weight:500}
+.plug svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.plug.off b,.plug.off svg{opacity:.6}
 /* the quiet things sit underneath as plain words */
-#tools{position:absolute;left:0;width:1920px;top:994px;display:flex;justify-content:center;gap:12px}
-.tool{height:50px;padding:0 24px;border-radius:25px;font-size:23px}
+.tool{height:44px;padding:0 20px;border-radius:22px;font-size:21px}
 .tool canvas{display:none}.tool.on canvas{display:block}
 /* the one you're on: clearly bigger, with a fine white ring just outside it */
 .on{transform:scale(1.13);z-index:1}
-.tool.on{transform:scale(1.06)}
+.plug.on,.tool.on{transform:scale(1.07)}
 .on::after{content:'';position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border:3px solid #fff;border-radius:200px}
 .tool.on::after{left:0;top:0;right:0;bottom:0;border-width:2px}
 /* only the painting */
-.bare #clock,.bare #label,.bare #dock,.bare #tools{display:none}
+.bare #clock,.bare #label,.bare #dock,.bare #plugs,.bare #tools{display:none}
 #msg{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#1c1813;padding:20px 34px;border-radius:14px}
 #card{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(12,10,8,.9);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:38px;font-weight:500}
 #card b{display:block;font:600 150px/1.2 Hanken,sans-serif;letter-spacing:18px;margin:26px 0 26px 18px}
@@ -53,7 +56,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 <div id="tv">
   <img id="pic" alt="">
   <div id="clock"></div><div id="label"></div>
-  <div id="dock"></div><div id="tools"></div>
+  <div id="dock"></div><div id="plugs"></div><div id="tools"></div>
   <div id="card" hidden>On your phone, open Miro, then TV, and type<b id="code"></b><span id="cardnote">Press Back when you’re done.</span></div>
   <div id="hint" hidden>Press Back to come home</div>
   <div id="msg" hidden></div>
