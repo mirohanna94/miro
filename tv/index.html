@@ -94,7 +94,7 @@ input:focus{border-bottom:2px solid var(--fg)}input::placeholder{color:var(--dim
   <div id="screen"><iframe src="screen/index.html" title="What the TV shows" tabindex="-1"></iframe></div>
   <section id="linkbox" hidden>
     <h2>Link your TV</h2>
-    <p>On the TV, choose the pencil in the bottom row. Type the code it shows here. You only do this once.</p>
+    <p>On the TV, choose Edit at the very bottom. Type the code it shows here. You only do this once.</p>
     <input id="codein" maxlength="9" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD 2345" aria-label="Code from the TV">
     <button class="big" id="dolink" type="button">[link]</button>
     <p id="linkmsg" role="status" style="margin-top:8px"></p>
@@ -133,11 +133,11 @@ const tog=(on,label,fn)=>{const b=mk("button","sq tog",on?"[on]":"[off]");b.type
 const line=(name,on,fn)=>{const r=mk("div","row"+(on?" on":""));r.append(mk("span","n",name),tog(on,name,fn));return r};
 function draw(){
   /* paintings */
-  const A=$("arts");A.replaceChildren(...TV.ART.map(a=>{const b=mk("button");b.type="button";b.setAttribute("aria-label",a.t+", "+a.by);b.setAttribute("aria-pressed",cfg.paint===a.k);const i=mk("img");i.src="screen/art/"+a.k+".jpg";i.alt="";i.loading="lazy";i.style.objectPosition=a.at;b.append(i);b.onclick=()=>{cfg.paint=a.k;changed()};return b}));
+  const A=$("arts");A.replaceChildren(...TV.ART.map(a=>{const b=mk("button");b.type="button";b.setAttribute("aria-label",a.t+", "+a.by);b.setAttribute("aria-pressed",TV.art(cfg).k===a.k);const i=mk("img");i.src="screen/art/"+a.k+".jpg";i.alt="";i.loading="lazy";i.style.objectPosition=a.at;b.append(i);b.onclick=()=>{cfg.paint=a.k;cfg.day=TV.today();changed()};return b}));
   const o=mk("button","",cfg.own?"":"+ Your photo");o.type="button";o.setAttribute("aria-label","Use your own photo");o.setAttribute("aria-pressed",cfg.paint==="own");if(cfg.own){const i=mk("img");i.src=cfg.own;i.alt="";o.append(i)}
   o.onclick=()=>{if(cfg.own&&cfg.paint!=="own"){cfg.paint="own";changed()}else $("file").click()};A.append(o);
-  const a=TV.ART.find(a=>a.k===cfg.paint);$("aname").textContent=cfg.paint==="own"?"Your photo. Tap it again to change it.":a?a.t+", "+a.by:"";
-  $("rot").replaceChildren(line("A new painting every day",cfg.rotate,()=>{cfg.rotate=!cfg.rotate;changed()}));$("rot").hidden=cfg.paint==="own";
+  const a=TV.art(cfg);$("aname").textContent=cfg.paint==="own"?"Your photo. Tap it again to change it.":a?a.t+", "+a.by:"";
+  $("rot").replaceChildren(line("Move to the next one each day",cfg.rotate,()=>{const k=TV.art(cfg).k;cfg.rotate=!cfg.rotate;cfg.paint=k;cfg.day=TV.today();changed()}));$("rot").hidden=cfg.paint==="own";
   /* apps: order and on or off */
   const L=TV.apps(cfg,seen),keep=()=>{cfg.apps=L.map(x=>({id:x.id,n:x.n,on:x.on}));changed()},on=L.filter(x=>x.on),off=L.filter(x=>!x.on);
   $("apps").replaceChildren(...on.concat(showOff?off:[]).map(x=>{const r=line(x.name,x.on,()=>{x.on=!x.on;L.splice(L.indexOf(x),1);const n=L.filter(y=>y.on).length;L.splice(n,0,x);keep()});
@@ -145,7 +145,6 @@ function draw(){
   $("moreb").hidden=!off.length;$("moreb").textContent=showOff?"[hide the rest]":"[+ "+off.length+" more on this TV]";$("moreb").onclick=()=>{showOff=!showOff;draw()};
   /* plugs */
   const H=TV.hdmi(cfg,seen);$("plugs").replaceChildren(...H.map(h=>{const r=mk("div","row"+(h.on?" on":"")),i=mk("input");const s=()=>cfg.hdmi[h.i]||(cfg.hdmi[h.i]={});i.value=(cfg.hdmi[h.i]||{}).n||"";i.placeholder=h.was||"What is it?";i.maxLength=24;i.setAttribute("aria-label","Name for HDMI "+h.i);i.oninput=()=>{s().n=i.value.trim();changed(false)};r.append(mk("span","port","HDMI "+h.i),i,tog(h.on,"HDMI "+h.i,()=>{s().on=!h.on;changed()}));return r}));
-  if(!H.length)$("plugs").append(mk("p","","Nothing is plugged in, or it’s all asleep. Turn a device on and it shows up here."));
   $("extra").replaceChildren(line("Clock",cfg.clock,()=>{cfg.clock=!cfg.clock;changed()}),line("Painting’s name card",cfg.label,()=>{cfg.label=!cfg.label;changed()}),line("Only the painting after "+(cfg.idle||3)+" minutes",!!cfg.idle,()=>{cfg.idle=cfg.idle?0:3;changed()}));
 }
 $("file").onchange=()=>{const f=$("file").files[0];$("file").value="";if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement("canvas"),k=Math.max(1920/i.width,1080/i.height);c.width=1920;c.height=1080;const w=i.width*k,h=i.height*k;c.getContext("2d").drawImage(i,(1920-w)/2,(1080-h)/2,w,h);URL.revokeObjectURL(u);let q=.86,d=c.toDataURL("image/jpeg",q);while(d.length>1000000&&q>.4)d=c.toDataURL("image/jpeg",q-=.1);cfg.own=d;cfg.paint="own";changed()};i.onerror=()=>stat("That photo won’t open");i.src=u};

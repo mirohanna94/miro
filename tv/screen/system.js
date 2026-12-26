@@ -21,15 +21,15 @@ window.SYS = (function () {
     x.send();
   }
   function plugs(done) {
-    try { tz.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) { done((v.connected || []).filter(function (s) { return s.type === 'HDMI'; })); }, function () { done([]); }); } catch (e) { done([]); }
+    try { tz.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) { function pick(l) { return (l || []).filter(function (s) { return s.type === 'HDMI'; }); } done(pick(v.connected), pick(v.disconnected)); }, function () { done([], []); }); } catch (e) { done([], []); }
   }
   // the apps and plugs on this TV. A sleeping box drops off the list, so plugs seen before are kept
   function look(before, done) {
     if (!tz || !tz.application) { return done(null); }
     function finish(list) {
-      plugs(function (live) {
-        var h = (before && before.hdmi || []).slice();
-        live.forEach(function (s) { h = h.filter(function (o) { return o.i !== s.number; }); h.push({ i: s.number, n: s.editName || '' }); });
+      plugs(function (live, off) {
+        var h = (before && before.hdmi || []).map(function (o) { return { i: o.i, n: o.n, l: 0 }; });
+        off.concat(live).forEach(function (s) { h = h.filter(function (o) { return o.i !== s.number; }); h.push({ i: s.number, n: s.editName || '', l: live.indexOf(s) < 0 ? 0 : 1 }); });
         h.sort(function (a, b) { return a.i - b.i; });
         done({ apps: list || before && before.apps || [], hdmi: h });
       });
@@ -52,19 +52,23 @@ window.SYS = (function () {
   }
   function samsung() {
     if (!tz || !tz.application) { return say('Would open Samsung’s own screen'); }
-    tell('/leave', function () { try { tz.application.launch('com.samsung.tv.csfs', null, function () { tell('/home'); }); } catch (e) { tell('/home'); } }, function () { say('Samsung’s screen isn’t answering'); });
+    // the watcher gives you ten minutes there, or as long as an app you open from it
+    tell('/leave?back=600', function () { try { tz.application.launch('com.samsung.tv.csfs', null, function () { tell('/home'); }); } catch (e) { tell('/home'); } }, function () { say('Samsung’s screen isn’t answering'); });
   }
   function settings() {
     if (!tz || !tz.application) { return say('Would open the TV’s settings'); }
-    try { tz.application.launch('com.samsung.tv.coba.setting', null, function () { say('Couldn’t open settings'); }); } catch (e) { say('Couldn’t open settings'); }
+    // settings lie on top of this screen, so the watcher waits however long they are open
+    function bad() { tell('/home'); say('Couldn’t open settings'); }
+    function go() { try { tz.application.launch('com.samsung.tv.coba.setting', null, bad); } catch (e) { bad(); } }
+    tell('/leave', go, go);
   }
   function plug(h) {
     if (!tz || !tz.tvwindow) { return say('Would switch to ' + h.name); }
-    plugs(function (live) {
-      var s = live.filter(function (x) { return x.number === h.i; })[0];
+    plugs(function (live, off) {
+      var s = live.concat(off).filter(function (x) { return x.number === h.i; })[0];
       if (!s) { try { var m = tz.tvwindow.getSource('MAIN'); if (m && m.type === 'HDMI' && m.number === h.i) { s = m; } } catch (e) { /* none */ } }
       if (!s) { return say(h.name + ' is off or asleep. Turn it on, then try again.'); }
-      function bad() { say('Couldn’t switch to ' + h.name); }
+      function bad() { say(h.name + ' isn’t answering. Turn it on, then try again.'); }
       try { tz.tvwindow.setSource(s, function () { tz.tvwindow.show(function () { watching = true; document.documentElement.className = 'input'; hint(true); }, bad, ['0px', '0px', '1920px', '1080px'], 'MAIN'); }, bad, 'MAIN'); } catch (e) { bad(); }
     });
   }

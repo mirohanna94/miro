@@ -15,13 +15,8 @@
   function el(cls, text) { var e = document.createElement('div'); e.className = cls; e.textContent = text; return e; }
   // two short lines sit better in a ball than one long one
   function word(t) { var b = document.createElement('b'); t.split(t.length > 8 ? ' ' : '\n').forEach(function (x, i) { if (i) { b.appendChild(document.createElement('br')); } b.appendChild(document.createTextNode(x)); }); return b; }
-  var svg = function (p) { return '<svg viewBox="0 0 24 24">' + p + '</svg>'; }, TOOLS = {
-    edit: svg('<path d="M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3"/>'),
-    set: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'),
-    home: svg('<path d="M4 11.5L12 4.5l8 7M6.5 10v9.5h11V10M10 19.5v-5h4v5"/>')
-  };
   // the glass shows the painting behind it, so it is painted again only when one of them changes
-  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.app,.plug')); }
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.ball,.tool')); }
   $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
 
@@ -32,24 +27,26 @@
     var dk = a.dark || ''; $('label').className = dk.indexOf('l') < 0 ? '' : 'dark'; if (a.k !== 'own') { $('clock').className = dk.indexOf('c') < 0 ? '' : 'dark'; }
     $('label').hidden = !C.label || !a.t; $('label').innerHTML = '';
     if (a.t) { var i = document.createElement('i'); i.textContent = a.t; $('label').appendChild(i); $('label').appendChild(document.createTextNode(a.by)); }
-    var A = $('apps'), P = $('plugs'); A.innerHTML = P.innerHTML = '';
+    var D = $('dock'), T = $('tools'); D.innerHTML = T.innerHTML = '';
     rows = [[], []];
     TV.apps(C, seen).filter(function (x) { return x.on; }).forEach(function (x) {
-      var e = el('app', ''); e.appendChild(word(x.name)); A.appendChild(e);
+      var e = el('ball', ''); e.appendChild(word(x.name)); D.appendChild(e);
       rows[0].push({ e: e, go: function () { SYS.open(x); } });
     });
-    // more than seven share the width
-    var n = rows[0].length, gap = n > 6 ? 30 : 46, d = Math.min(200, Math.floor((1740 - gap * (n - 1)) / n));
-    A.style.gap = gap + 'px'; A.style.top = 780 - d / 2 + 'px';
-    rows[0].forEach(function (r) {
-      var b = r.e.firstChild, long = Math.max.apply(null, b.innerText.split('\n').map(function (x) { return x.length; }));
-      r.e.style.width = r.e.style.height = d + 'px'; b.style.fontSize = Math.min(d * .2, d * .8 / (long * .56)) + 'px';
+    var many = rows[0].length;
+    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h, i) {
+      var e = el('ball plug' + (i || !many ? '' : ' first') + (h.off ? ' off' : ''), ''); e.innerHTML = PLUG; e.appendChild(word(h.name)); D.appendChild(e);
+      rows[0].push({ e: e, go: function () { SYS.plug(h); } });
     });
-    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h) {
-      var e = el('plug', ''); e.innerHTML = PLUG; e.appendChild(el('', '')).outerHTML = '<b></b>'; e.lastChild.textContent = h.name; P.appendChild(e); rows[1].push({ e: e, go: function () { SYS.plug(h); } });
+    // everything shares one line: as big as fits, up to 172
+    var n = rows[0].length, gap = n > 9 ? 22 : 32, split = many && many < n ? 56 : 0, d = Math.min(172, Math.floor((1752 - split - gap * (n - 1)) / n));
+    D.style.height = d + 'px';
+    rows[0].forEach(function (r, i) {
+      var b = r.e.querySelector('b'), long = Math.max.apply(null, b.innerText.split('\n').map(function (x) { return x.length; }));
+      r.e.style.width = r.e.style.height = d + 'px'; r.e.style.marginLeft = (i ? gap : 0) + (i && i === many ? split : 0) + 'px'; b.style.fontSize = Math.min(d * (i < many ? .19 : .165), d * .78 / (long * .56)) + 'px';
     });
-    [['Edit', link, 'edit'], ['TV settings', SYS.settings, 'set'], ['Samsung Home', SYS.samsung, 'home']].forEach(function (s, i) {
-      var e = el((i < 2 ? 'plug tool' : 'plug') + (i || !rows[1].length ? '' : ' first'), ''); e.innerHTML = TOOLS[s[2]] + '<b>' + s[0] + '</b>'; P.appendChild(e); rows[1].push({ e: e, go: s[1] });
+    [['Edit', link], ['TV settings', SYS.settings], ['Samsung Home', SYS.samsung]].forEach(function (s) {
+      var e = el('tool', ''); e.innerHTML = '<b>' + s[0] + '</b>'; T.appendChild(e); rows[1].push({ e: e, go: s[1] });
     });
     if (!used) { row = 0; col = [0, 0]; }   // start on the first app, even when the TV is slow to list them
     tick(); focus(); if ($('pic').complete) { glaze(); }
@@ -102,7 +99,7 @@
     if ($('tv').classList.contains('bare')) { bare(false); return; }   // the first press only brings things back
     if (k === 'left') { col[row]--; } else if (k === 'right') { col[row]++; }
     else if (k === 'up') { if (row) { row = 0; } else { bare(true); } }
-    else if (k === 'down') { row = 1; }
+    else if (k === 'down') { if (!row) { row = 1; col[1] = Math.min(2, Math.floor(col[0] / Math.max(1, rows[0].length) * 3)); } }
     else if (k === 'back') { row = 0; col = [0, 0]; }
     else if (k === 'ok') { rows[row][col[row]].go(); return; }
     focus();

@@ -12,6 +12,7 @@
 var http = require('http');
 var createArtMode = require('./artmode');
 var SELF = 'MiroTvHome.Home';
+var AWAY_GRACE = 60000;         // MIRO: leaving the home screen yourself gives you a minute before it returns
 var HIDDEN_GRACE = 250;         // non-Frame: Samsung Home appears almost at once
 var FRAME_HIDDEN_GRACE = 1500;  // Frame: give Art Mode time to report before reclaiming
 var APP_GRACE = 2500;
@@ -148,7 +149,19 @@ function standAside(result, knownApp) {
   return true;
 }
 function isFrame() { return state.guard.capability === 'frame'; }
-function hiddenGrace() { return isFrame() ? FRAME_HIDDEN_GRACE : HIDDEN_GRACE; }
+function hiddenGrace() { return isFrame() ? FRAME_HIDDEN_GRACE : state.slept ? HIDDEN_GRACE : AWAY_GRACE; }
+// MIRO: turning the TV on should land on the home screen at once, not after the minute, so notice when it was off.
+var lastTick = 0, powerAt = 0;
+function noticeSleep(now) {
+  if (lastTick && now - lastTick > 15000) { state.slept = true; }
+  lastTick = now;
+  if (now - powerAt < 4000) { return; }
+  powerAt = now;
+  get('/api/v2/', function (info) {
+    var power = info && info.device && info.device.PowerState;
+    if (power && power !== 'on') { state.slept = true; }
+  });
+}
 function launchNow(why) {
   if (!watcherEnabled() || state.leaving) { return; }
   if (Date.now() - state.lastLaunch < 2000) { return; }
@@ -268,6 +281,8 @@ function launchSelf(why) {
 
 function tick() {
   state.heartbeats += 1;
+  noticeSleep(Date.now());
+  if (state.leaving && state.leaveUntil && Date.now() > state.leaveUntil) { state.leaving = false; state.leaveUntil = 0; resetTracking(); }
   if (!watcherEnabled() || state.leaving || busy || pending || Date.now() < bootUntil || !permitted()) { return; }
   busy = true;
   var number = ++scanNumber, epoch = state.epoch, finished = false;
@@ -286,6 +301,7 @@ function tick() {
     var now = Date.now();
     if (me.visible) {
       state.selfVisible = true; state.hiddenSince = 0;
+      if (now - (state.shownAt || 0) > 10000) { state.shownAt = now; } else if (now - state.shownAt > 5000) { state.slept = false; }
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
       // app has had time to cover it. A real return to the launcher resets it through /home.
       if (now - state.watchAt >= WATCH_COVER_GRACE) { state.watched = null; state.seen = false; resetWatchedTiming(); }
@@ -426,6 +442,7 @@ module.exports.onStart = function () {
       state.snapAt = 0; // re-read what is running before Home can be pressed
     } else if (url.pathname === '/leave') {
       invalidate('Samsung Home escape'); state.leaving = true; resetTracking();
+      state.leaveUntil = query.back ? Date.now() + Number(query.back) * 1000 : 0;
     } else if (url.pathname === '/home') {
       invalidate('launcher returned'); state.leaving = false; resetTracking();
     }

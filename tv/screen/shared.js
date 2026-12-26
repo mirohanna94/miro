@@ -36,7 +36,7 @@ window.TV = (function () {
     { k: 'youtube', n: 'YouTube', bg: '#e00f0f', fg: '#ffffff' },
     { k: 'nuvio', n: 'Nuvio', bg: '#33363f', fg: '#ffffff' }
   ];
-  var DEFAULT = { paint: 'wheat', rotate: false, own: null, apps: [], hdmi: {}, clock: true, label: true, idle: 3 };
+  var DEFAULT = { paint: 'wheat', rotate: false, day: 0, own: null, apps: [], hdmi: {}, clock: true, label: true, idle: 3 };
   // What the preview shows before a TV is linked
   var SAMPLE = { apps: APPS.map(function (a) { return { id: a.k, n: a.n }; }), hdmi: [{ i: 1, n: '' }, { i: 2, n: '' }, { i: 3, n: '' }] };
 
@@ -67,17 +67,23 @@ window.TV = (function () {
     left.sort(function (a, b) { return a.n.localeCompare(b.n); }).forEach(function (a) { add(a, false); });
     return out;
   }
+  // The TV has three plugs and all three always show, because it stops mentioning a plug whose box is switched off
   function hdmi(c, seen) {
-    return (seen && seen.hdmi || []).map(function (h) {
+    var all = [1, 2, 3].map(function (i) { return { i: i, n: '' }; }), live;
+    (seen && seen.hdmi || []).forEach(function (h) { all = all.filter(function (o) { return o.i !== h.i; }); all.push(h); });
+    live = all.some(function (h) { return h.l; });
+    return all.sort(function (a, b) { return a.i - b.i; }).map(function (h) {
       var s = (c.hdmi || {})[h.i] || {};
-      return { i: h.i, was: h.n, name: s.n || h.n || 'HDMI ' + h.i, on: s.on !== false };
+      return { i: h.i, was: h.n, name: s.n || h.n || 'HDMI ' + h.i, on: s.on !== false, off: live && !h.l };
     });
   }
+  // a number that goes up by one at midnight
+  function today(now) { var d = now || new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function art(c, now) {
     if (c.paint === 'own' && c.own) { return { k: 'own', src: c.own, t: '', by: '', at: '50% 50%' }; }
     var i = 0, j;
     for (j = 0; j < ART.length; j++) { if (ART[j].k === c.paint) { i = j; } }
-    if (c.rotate) { var d = now || new Date(); i = (i + Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5)) % ART.length; }
+    if (c.rotate) { i = (i + Math.max(0, today(now) - (c.day || today(now)))) % ART.length; }   // the one that was picked, then the next one each day after
     return ART[i];
   }
 
@@ -90,5 +96,5 @@ window.TV = (function () {
     x.onerror = x.ontimeout = function () { if (bad) { bad(0); } };
     x.send(JSON.stringify(body));
   }
-  return { ART: ART, LIGHT: LIGHT, SAMPLE: SAMPLE, cfg: cfg, apps: apps, hdmi: hdmi, art: art, call: call };
+  return { ART: ART, LIGHT: LIGHT, SAMPLE: SAMPLE, cfg: cfg, apps: apps, hdmi: hdmi, art: art, today: today, call: call };
 })();
