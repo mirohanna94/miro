@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TV home screen</title>
 <style>
-/* One still picture and flat boxes: no animation, no blur, no video, so there is nothing for the TV to fall behind on. */
+/* One still picture and still glass: no animation, no live blur, no video, so there is nothing for the TV to fall behind on. */
 @font-face{font-family:Garamond;src:url(fonts/garamond.woff2)}
 @font-face{font-family:Garamond;font-style:italic;src:url(fonts/garamond-i.woff2)}
 @font-face{font-family:Hanken;src:url(fonts/hanken.woff2);font-weight:100 900}
@@ -13,25 +13,36 @@
 html,body{height:100%;overflow:hidden;background:#000}
 #tv{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#fff;font:600 30px/1.2 Hanken,sans-serif;transform-origin:0 0}
 #pic{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
-#shade{position:absolute;left:0;right:0;bottom:0;height:560px;background:linear-gradient(to bottom,rgba(12,10,8,0),rgba(12,10,8,.62) 55%,rgba(12,10,8,.86))}
-#clock{position:absolute;left:96px;bottom:400px;font:400 118px/1 Garamond,serif;letter-spacing:-2px;text-shadow:0 2px 14px rgba(0,0,0,.55)}
-#clock span{display:block;font-size:38px;letter-spacing:0;margin:4px 0 0 6px}
+#clock{position:absolute;left:84px;top:60px;font:400 132px/1 Garamond,serif;letter-spacing:-2px;text-shadow:0 2px 34px rgba(0,0,0,.75),0 1px 12px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.5)}
+#clock::before{content:'';position:absolute;left:-84px;top:-60px;width:900px;height:460px;z-index:-1;background:radial-gradient(ellipse at 22% 32%,rgba(20,16,12,.42),rgba(20,16,12,0) 68%)}
+#clock span{display:block;font-size:38px;letter-spacing:0;margin:2px 0 0 8px}
 /* the card on the wall beside the painting */
-#label{position:absolute;right:72px;top:64px;padding:18px 26px 20px;background:#f6f2e9;color:#26221c;font:400 26px/1.25 Garamond,serif;box-shadow:0 3px 10px rgba(0,0,0,.35);max-width:560px}
-#label i{display:block;font-size:31px}
-#apps,#plugs{position:absolute;left:96px;right:96px;display:flex}
-#apps{bottom:180px;gap:24px}
-#plugs{bottom:76px;gap:18px}
-.app{flex:none;width:268px;height:150px;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:42px;letter-spacing:-.5px;line-height:1.02;padding:0 12px}
-.plug{flex:none;height:64px;border-radius:14px;padding:0 26px 0 20px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.17);font-size:27px;white-space:nowrap}
-.plug svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.plug.small{background:none;opacity:.8}
-.on{outline:7px solid #fff;outline-offset:6px}
-.plug.on{background:#fff;color:#1c1813;opacity:1;outline-width:0}
+#label{position:absolute;right:72px;top:72px;padding:16px 24px 18px;background:#f6f2e9;color:#26221c;font:400 24px/1.25 Garamond,serif;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:560px}
+#label i{display:block;font-size:29px}
+/* glass.js paints the glass itself; these only place it */
+#apps,#plugs{position:absolute;left:0;width:1920px;display:flex;justify-content:center;align-items:center}
+#apps{top:680px;gap:46px}
+#plugs{top:934px;gap:22px}
+.app,.plug{position:relative;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.7),0 1px 14px rgba(0,0,0,.65)}
+.app canvas,.plug canvas{position:absolute;left:-36px;top:-36px;pointer-events:none}
+.app b,.plug b,.plug svg{position:relative}
+.app{width:200px;height:200px;border-radius:50%;letter-spacing:-.4px;line-height:1.04}
+.app b{font-weight:700}
+.plug{height:76px;border-radius:38px;padding:0 32px 0 26px;gap:14px;font-size:28px;white-space:nowrap}
+.plug b{font-weight:600}
+.plug svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+.plug.tool{width:76px;padding:0}
+.plug.first{margin-left:34px}
+.tool b{position:absolute;left:50%;top:86px;transform:translateX(-50%);font-size:23px;display:none}
+.tool.on b{display:block}
+/* the one you're on: bigger, with a clean white ring */
+.on{transform:scale(1.14);z-index:1}
+.plug.on{transform:scale(1.08)}
+.on::after{content:'';position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border:7px solid #fff;border-radius:200px}
 /* only the painting */
-.bare #shade,.bare #clock,.bare #label,.bare #apps,.bare #plugs{display:none}
+.bare #clock,.bare #label,.bare #apps,.bare #plugs{display:none}
 #msg{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#1c1813;padding:20px 34px;border-radius:14px}
-#card{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(12,10,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:38px;font-weight:500}
+#card{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(12,10,8,.9);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:38px;font-weight:500}
 #card b{display:block;font:600 150px/1.2 Hanken,sans-serif;letter-spacing:18px;margin:26px 0 26px 18px}
 #hint{position:absolute;left:96px;bottom:60px;background:#1c1813;padding:14px 26px;border-radius:12px;font-size:28px}
 [hidden]{display:none!important}
@@ -41,7 +52,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 </head>
 <body>
 <div id="tv">
-  <img id="pic" alt=""><div id="shade"></div>
+  <img id="pic" alt="">
   <div id="clock"></div><div id="label"></div>
   <div id="apps"></div><div id="plugs"></div>
   <div id="card" hidden>On your phone, open Miro, then TV, and type<b id="code"></b><span id="cardnote">Press Back when you’re done.</span></div>
@@ -49,6 +60,7 @@ html,body{height:100%;overflow:hidden;background:#000}
   <div id="msg" hidden></div>
 </div>
 <script src="shared.js"></script>
+<script src="glass.js"></script>
 <script src="system.js"></script>
 <script src="screen.js"></script>
 </body>

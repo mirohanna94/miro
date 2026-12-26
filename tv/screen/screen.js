@@ -13,6 +13,16 @@
     return c;
   }
   function el(cls, text) { var e = document.createElement('div'); e.className = cls; e.textContent = text; return e; }
+  // two short lines sit better in a ball than one long one
+  function word(t) { var b = document.createElement('b'); t.split(t.length > 8 ? ' ' : '\n').forEach(function (x, i) { if (i) { b.appendChild(document.createElement('br')); } b.appendChild(document.createTextNode(x)); }); return b; }
+  var svg = function (p) { return '<svg viewBox="0 0 24 24">' + p + '</svg>'; }, TOOLS = {
+    edit: svg('<path d="M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3"/>'),
+    set: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'),
+    grid: svg('<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>')
+  };
+  // the glass shows the painting behind it, so it is painted again only when one of them changes
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z); [].forEach.call(document.querySelectorAll('.app,.plug'), GLASS.make); }
+  $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
 
   function draw() {
@@ -24,20 +34,24 @@
     var A = $('apps'), P = $('plugs'); A.innerHTML = P.innerHTML = '';
     rows = [[], []];
     TV.apps(C, seen).filter(function (x) { return x.on; }).forEach(function (x) {
-      var e = el('app', x.name); e.style.background = x.bg; e.style.color = x.fg; A.appendChild(e);
+      var e = el('app', ''); e.appendChild(word(x.name)); A.appendChild(e);
       rows[0].push({ e: e, go: function () { SYS.open(x); } });
     });
-    // more than six share the width
-    var n = rows[0].length, w = n > 6 ? Math.floor((1728 - 24 * (n - 1)) / n) : 268;
-    rows[0].forEach(function (r) { r.e.style.width = w + 'px'; r.e.style.fontSize = Math.min(42, w / (r.e.textContent.length > 9 && r.e.textContent.indexOf(' ') < 0 ? 7.4 : 5.4)) + 'px'; });
-    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h) {
-      var e = el('plug', ''); e.innerHTML = PLUG; e.appendChild(document.createTextNode(h.name)); P.appendChild(e); rows[1].push({ e: e, go: function () { SYS.plug(h); } });
+    // more than seven share the width
+    var n = rows[0].length, gap = n > 6 ? 30 : 46, d = Math.min(200, Math.floor((1740 - gap * (n - 1)) / n));
+    A.style.gap = gap + 'px'; A.style.top = 780 - d / 2 + 'px';
+    rows[0].forEach(function (r) {
+      var b = r.e.firstChild, long = Math.max.apply(null, b.innerText.split('\n').map(function (x) { return x.length; }));
+      r.e.style.width = r.e.style.height = d + 'px'; b.style.fontSize = Math.min(d * .2, d * .8 / (long * .56)) + 'px';
     });
-    [['Edit', link], ['TV settings', SYS.settings], ['Samsung', SYS.samsung]].forEach(function (s, i) {
-      var e = el('plug small', s[0]); if (!i) { e.style.marginLeft = 'auto'; } P.appendChild(e); rows[1].push({ e: e, go: s[1] });
+    TV.hdmi(C, seen).filter(function (h) { return h.on; }).forEach(function (h) {
+      var e = el('plug', ''); e.innerHTML = PLUG; e.appendChild(el('', '')).outerHTML = '<b></b>'; e.lastChild.textContent = h.name; P.appendChild(e); rows[1].push({ e: e, go: function () { SYS.plug(h); } });
+    });
+    [['Edit', link, 'edit'], ['TV settings', SYS.settings, 'set'], ['Samsung', SYS.samsung, 'grid']].forEach(function (s, i) {
+      var e = el('plug tool' + (i || !rows[1].length ? '' : ' first'), ''); e.innerHTML = TOOLS[s[2]] + '<b>' + s[0] + '</b>'; P.appendChild(e); rows[1].push({ e: e, go: s[1] });
     });
     if (!used) { row = 0; col = [0, 0]; }   // start on the first app, even when the TV is slow to list them
-    tick(); focus();
+    tick(); focus(); if ($('pic').complete) { glaze(); }
   }
   function focus() {
     if (!rows[row].length) { row = 1; }
