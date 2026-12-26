@@ -17,7 +17,7 @@ window.SYS = (function () {
     if (!tz) { return; }
     var x = new XMLHttpRequest();
     x.open('GET', AT + path + (boxes === null ? '' : (path.indexOf('?') < 0 ? '?' : '&') + 'live=' + boxes)); x.timeout = 1500;
-    x.onload = function () { if (x.status === 200) { try { var j = JSON.parse(x.responseText); note = { live: j.live, last: j.last, told: j.toldLive, back: j.guard.history.filter(function (h) { return h.kind === 'launch' || h.kind === 'blocked'; }).slice(-8) }; } catch (e) { /* only for finding faults */ } if (ok) { ok(); } } else if (bad) { bad(); } };
+    x.onload = function () { if (x.status === 200) { try { var j = JSON.parse(x.responseText); note = { live: j.live, last: j.last, told: j.toldLive, back: j.guard.history.filter(function (h) { return h.kind === 'launch' || h.kind === 'blocked' || h.kind === 'covered'; }).slice(-14) }; } catch (e) { /* only for finding faults */ } if (ok) { ok(); } } else if (bad) { bad(); } };
     x.onerror = x.ontimeout = function () { if (bad) { bad(); } else { start(); } };
     x.send();
   }

@@ -163,8 +163,37 @@ function liveBoxes(cb) {
     }, function () { end(null); });
   } catch (e) { end(null); }
 }
-var askedBoxes = false;
+// MIRO: Settings covers an app exactly like Samsung Home does, and the TV's local API knows neither. The list of open
+// programs does, so compare it with the list from when all was well. Not sure means wait, never jump in.
+var UNSURE_GRACE = 180000, baseAt = 0, askedAt = 0;
+function programs(cb) {
+  var done = false;
+  function end(v) { if (!done) { done = true; clearTimeout(timer); cb(v); } }
+  var timer = setTimeout(function () { end(null); }, 1500);
+  try { tizen.application.getAppsContext(function (l) { end(l.map(function (c) { return c.appId; })); }, function () { end(null); }); } catch (e) { end(null); }
+}
+function rememberPrograms() {
+  if (Date.now() - baseAt < 5000) { return; }
+  baseAt = Date.now();
+  programs(function (l) { if (l) { state.base = l; } });
+}
 function returnIfFree(why, fromApp) {
+  var since = fromApp ? state.watchedHiddenSince : state.hiddenSince;
+  if (Date.now() - askedAt < 1000) { return; }
+  askedAt = Date.now();
+  if (why === 'boot' || state.slept) { returnIfNoGame(why, fromApp); return; }
+  programs(function (l) {
+    var fresh = l && state.base ? l.filter(function (id) { return state.base.indexOf(id) < 0; }) : [], is = function (re) { return fresh.some(function (id) { return re.test(id); }); };
+    var seen = is(/setting|menu|volume|channel|e-?manual|sourcelist|popup/i) ? 'settings' : is(/csfs|homescreen|firstscreen|\.home$/i) ? 'home' : 'unsure';
+    var line = seen + ': ' + (l ? fresh.join(' ') || 'nothing new of ' + l.length : 'no list');
+    if (state.saw !== line) { state.saw = line; record('covered', line); }
+    if (seen === 'settings') { if (fromApp) { state.watchedHiddenSince = Date.now(); } else { state.hiddenSince = Date.now(); } return; }
+    if (seen === 'unsure' && Date.now() - since < UNSURE_GRACE) { return; }
+    returnIfNoGame(why, fromApp);
+  });
+}
+var askedBoxes = false;
+function returnIfNoGame(why, fromApp) {
   if (askedBoxes) { return; }
   askedBoxes = true;
   var epoch = state.epoch;
@@ -329,6 +358,7 @@ function tick() {
     if (!valid() || !me) { done(); return; }
     var now = Date.now();
     if (me.visible) {
+      rememberPrograms(); state.saw = null;
       state.selfVisible = true; state.hiddenSince = 0;
       if (now - (state.shownAt || 0) > 10000) { state.shownAt = now; } else if (now - state.shownAt > 5000) { state.slept = false; }
       // The launcher stays on screen for a moment after opening an app; keep that watch until the
@@ -349,7 +379,7 @@ function tick() {
       var id = state.watched;
       appStatus(id, function (watched) {
         if (!valid() || state.watched !== id || !watched) { done(); return; }
-        if (watched.visible) { state.seen = true; state.watchedHiddenSince = 0; }
+        if (watched.visible) { state.seen = true; state.watchedHiddenSince = 0; state.saw = null; rememberPrograms(); }
         else if (state.seen) {
           if (!state.watchedHiddenSince) { state.watchedHiddenSince = Date.now(); }
           if (!isFrame() || Date.now() - state.watchedHiddenSince >= FRAME_HIDDEN_GRACE) { returnIfFree('home pressed in ' + id, true); }
