@@ -21,7 +21,7 @@
     home: svg('<path d="M4 11.5L12 4.5l8 7M6.5 10v9.5h11V10M10 19.5v-5h4v5"/>')
   };
   // the glass shows the painting behind it, so it is painted again only when one of them changes
-  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } [].forEach.call(document.querySelectorAll('.app,.plug'), GLASS.make); }
+  function glaze() { var a = TV.art(C); GLASS.look($('pic'), a.at, a.z, TV.LIGHT[a.k]); if (a.k === 'own') { $('clock').className = GLASS.pale(84, 70, 320, 170) ? 'dark' : ''; } GLASS.all(document.querySelectorAll('.app,.plug')); }
   $('pic').onload = glaze;
   var PLUG = '<svg viewBox="0 0 24 24"><path d="M4 8h16v5l-3 4H7l-3-4zM9 17v3M15 17v3M8 11h8"/></svg>';
 

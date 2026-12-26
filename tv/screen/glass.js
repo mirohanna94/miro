@@ -2,10 +2,11 @@
 // painted when the painting or the buttons change and never again, so moving around costs the TV nothing.
 window.GLASS = (function () {
   'use strict';
-  var W = 1920, H = 1080, PAD = 36, src = document.createElement('canvas'), ready = false;
+  var W = 1920, H = 1080, PAD = 36, src = document.createElement('canvas'), ready = false, light = null;
 
   // the same crop of the painting that is on the screen, with the same shade over it
-  function look(img, at, z) {
+  function look(img, at, z, grid) {
+    light = grid;
     ready = false; if (!img.naturalWidth) { return; }
     src.width = W; src.height = H;
     var c = src.getContext('2d'), k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
@@ -17,8 +18,6 @@ window.GLASS = (function () {
   function shape(c, x, y, w, h) {
     var r = h / 2; c.beginPath(); c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2); c.closePath();
   }
-  // a gradient from [[stop, colour], …]
-  function mix(g, l) { l.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
 
   function make(el) {
     var old = el.querySelector('canvas'); if (old) { el.removeChild(old); } if (!ready) { return; }
@@ -27,7 +26,7 @@ window.GLASS = (function () {
     v.width = w + PAD * 2; v.height = h + PAD * 2; c.translate(PAD, PAD);
 
     // soft shadow on the painting
-    c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = r * .3; c.shadowOffsetY = r * .13; shape(c, 1, 1, w - 2, h - 2); c.fillStyle = '#333'; c.fill(); c.restore();
+    c.save(); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = r * .22; c.shadowOffsetY = r * .07; shape(c, 1, 1, w - 2, h - 2); c.fillStyle = '#333'; c.fill(); c.restore();
 
     // the bend: strong at the rim, gently magnified in the middle
     for (i = 0; i <= n; i++) {
@@ -39,33 +38,29 @@ window.GLASS = (function () {
       c.translate(w / 2, h / 2); c.scale(1 / sx, 1 / sy); c.translate(-cx, -cy); c.drawImage(src, 0, 0); c.restore();
     }
 
-    c.save(); shape(c, 0, 0, w, h); c.clip();
-    // body: a little light above, a little depth in the middle so white lettering reads
-    c.fillStyle = 'rgba(18,20,26,.16)'; c.fillRect(0, 0, w, h);
-    c.save(); c.translate(w / 2, h / 2); c.scale(w / h, 1); c.fillStyle = mix(c.createRadialGradient(0, 0, 0, 0, 0, r), [[0, 'rgba(14,16,22,.42)'], [.5, 'rgba(14,16,22,.3)'], [1, 'rgba(14,16,22,0)']]); c.fillRect(-r, -r, h, h); c.restore();
-    c.fillStyle = mix(c.createLinearGradient(0, 0, 0, h), [[0, 'rgba(255,255,255,.3)'], [.42, 'rgba(255,255,255,.04)'], [.7, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.26)']]); c.fillRect(0, 0, w, h);
-    if (w === h) {
-      // light gathers low on the far side of a ball
-      c.fillStyle = mix(c.createRadialGradient(r * 1.3, h * .98, 0, r * 1.3, h * .98, r * .85), [[0, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, 0, w, h);
-      // the window's reflection
-      c.save(); c.translate(r * .74, r * .34); c.rotate(-.42); c.scale(1, .36);
-      c.fillStyle = mix(c.createRadialGradient(0, 0, 0, 0, 0, r * .5), [[0, 'rgba(255,255,255,.72)'], [.5, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']]); c.beginPath(); c.arc(0, 0, r * .5, 0, 7); c.fill(); c.restore();
-    }
-    // dark line just inside the rim gives it thickness
-    c.lineWidth = r * .12; c.strokeStyle = 'rgba(0,0,0,.13)'; shape(c, r * .1, r * .1, w - r * .2, h - r * .2); c.stroke();
-    c.restore();
-    // the bright rim, strongest at the top left and bottom right
-    c.lineWidth = Math.max(2, r * .03); c.strokeStyle = mix(c.createLinearGradient(w * .5 - r * .8, 0, w * .5 + r * .8, h), [[0, 'rgba(255,255,255,.95)'], [.4, 'rgba(255,255,255,.22)'], [.62, 'rgba(255,255,255,.22)'], [1, 'rgba(255,255,255,.85)']]);
-    shape(c, 1.5, 1.5, w - 3, h - 3); c.stroke();
+    // a hairline edge, and nothing painted inside: the glass is clear
+    c.lineWidth = 1.25; c.strokeStyle = 'rgba(255,255,255,.62)'; shape(c, .6, .6, w - 1.2, h - 1.2); c.stroke();
     el.insertBefore(v, el.firstChild);
+    return { el: el, l: glow(x0 + w * .15, y0 + h * .3, w * .7, h * .4) };
   }
-  // is this part of the picture pale? Only a person's own photo needs asking, the paintings are marked already
-  function pale(x, y, w, h) {
+  // glass for every button. The lettering keeps to one colour across the painting, unless a button sits on something much paler or darker
+  function all(list) {
+    if (!ready) { return; }
+    var m = [].map.call(list, make), mid = m.map(function (b) { return b.l; }).sort(function (a, b) { return a - b; })[m.length >> 1];
+    m.forEach(function (b) { b.el.classList.toggle('dark', b.l > (mid > .24 ? .17 : .3)); });
+  }
+  // how light is this part of the picture, 0 to 1? The paintings come with a map of their light; a person's own photo is measured
+  function glow(x, y, w, h) {
+    var t = 0, n = 0, i, j;
+    if (light) {
+      for (j = Math.floor(y / 60); j * 60 < y + h && j < 18; j++) { for (i = Math.floor(x / 60); i * 60 < x + w && i < 32; i++) { t += Math.pow(parseInt(light[j * 32 + i], 16) / 15, 2); n++; } }
+      return t / n;
+    }
     try {
-      var d = src.getContext('2d').getImageData(x, y, w, h).data, t = 0, n = 0, i;
+      var d = src.getContext('2d').getImageData(x, y, w, h).data;
       for (i = 0; i < d.length; i += 64) { t += .2126 * Math.pow(d[i] / 255, 2.2) + .7152 * Math.pow(d[i + 1] / 255, 2.2) + .0722 * Math.pow(d[i + 2] / 255, 2.2); n++; }
-      return t / n > .24;
-    } catch (e) { return false; }
+      return t / n;
+    } catch (e) { return 0; }
   }
-  return { look: look, make: make, pale: pale };
+  return { look: look, all: all, pale: function (x, y, w, h) { return glow(x, y, w, h) > .22; } };
 })();

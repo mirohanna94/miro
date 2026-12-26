@@ -24,22 +24,23 @@ html,body{height:100%;overflow:hidden;background:#000}
 #apps,#plugs{position:absolute;left:0;width:1920px;display:flex;justify-content:center;align-items:center}
 #apps{top:680px;gap:46px}
 #plugs{top:934px;gap:22px}
-.app,.plug{position:relative;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.7),0 1px 14px rgba(0,0,0,.65)}
+.app,.plug{position:relative;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 16px rgba(0,0,0,.5)}
+.app.dark,.plug.dark{color:#17130e;text-shadow:0 0 2px rgba(255,250,240,.5),0 0 16px rgba(255,250,240,.6)}
 .app canvas,.plug canvas{position:absolute;left:-36px;top:-36px;pointer-events:none}
 .app b,.plug b,.plug svg{position:relative}
 .app{width:200px;height:200px;border-radius:50%;letter-spacing:-.4px;line-height:1.04}
-.app b{font-weight:700}
+.app b{font-weight:500}
 .plug{height:76px;border-radius:38px;padding:0 32px 0 26px;gap:14px;font-size:28px;white-space:nowrap}
-.plug b{font-weight:600}
-.plug svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+.plug b{font-weight:500}
+.plug svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
 .plug.tool{width:76px;padding:0}
 .plug.first{margin-left:34px}
 .tool b{position:absolute;left:50%;top:86px;transform:translateX(-50%);font-size:23px;display:none}
 .tool.on b{display:block}
-/* the one you're on: bigger, with a clean white ring */
+/* the one you're on: bigger, with a fine white ring just outside it */
 .on{transform:scale(1.14);z-index:1}
 .plug.on{transform:scale(1.08)}
-.on::after{content:'';position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border:7px solid #fff;border-radius:200px}
+.on::after{content:'';position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border:2.5px solid #fff;border-radius:200px}
 /* only the painting */
 .bare #clock,.bare #label,.bare #apps,.bare #plugs{display:none}
 #msg{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#1c1813;padding:20px 34px;border-radius:14px}
