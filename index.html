@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Miro: Launcher</title>
-<meta name="description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop, Curmudgeon and Chatter, all in one place.">
+<meta name="description" content="Root, Crate, Pharmacy Update, Chill Pill, Happy Motors, Barhop, Curmudgeon and Chatter, all in one place.">
 <meta name="theme-color" content="#031207">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Miro: Launcher">
-<meta property="og:description" content="Root, Crate, Pharmacy Update, Chill Pill, Barhop, Curmudgeon and Chatter, all in one place.">
+<meta property="og:description" content="Root, Crate, Pharmacy Update, Chill Pill, Happy Motors, Barhop, Curmudgeon and Chatter, all in one place.">
 <meta property="og:url" content="https://mirohanna94.github.io/miro/">
 <meta property="og:image" content="https://mirohanna94.github.io/miro/og.png">
 <meta property="og:image:width" content="1200">
@@ -117,6 +117,32 @@ main{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;container-type:si
 const W=16,H=12;
 const B=s=>{const r=s.trim().split("\n").map(x=>x.trim().padEnd(W,".").slice(0,W));while(r.length<H)r.push(".".repeat(W));return r.slice(0,H)};
 const ICONS={
+car:B(`
+................
+.....#######....
+....##..#..##...
+...##...#...##..
+..#############.
+.##############.
+################
+################
+####..####..####
+.##.##.##.##.##.
+...#..#..#..#...
+....##....##....`),
+wrench:B(`
+...........##...
+..........##....
+..........##..##
+..........######
+.........######.
+........####....
+.......####.....
+......####......
+.....####.......
+....####........
+...####.........
+....##..........`),
 tv:B(`
 ################
 #..............#
@@ -252,6 +278,8 @@ const PROJECTS=[
   {name:"Pharmacy Update",icon:"mortar",url:"https://mirohanna94.github.io/Pharmacy-Update/",blurb:"New studies and guidelines, weekly."},
   {name:"Chill Pill",icon:"capsule",url:"https://mirohanna94.github.io/Over-the-Counter/",blurb:"A pharmacy shift game."},
   {name:"Chill Pill Editor",icon:"pencil",url:"https://mirohanna94.github.io/miro/chillpill/",blurb:"The tutorial script, the day planner and the waiting lines."},
+  {name:"Happy Motors",icon:"car",url:"https://mirohanna94.github.io/miro/happymotors/",blurb:"Find the fault. Fix the car."},
+  {name:"Happy Motors Editor",icon:"wrench",url:"https://mirohanna94.github.io/miro/happymotors/editor/",blurb:"Every line in the game, on one table."},
   {name:"TV",icon:"tv",url:"https://mirohanna94.github.io/miro/tv/",blurb:"The painting, apps and plugs on the TV's home screen."},
   {name:"Barhop",icon:"martini",url:"https://barhop.abed-ef.workers.dev/",blurb:"Cocktails, mapped."},
   {name:"Curmudgeon",icon:"umbrella",url:"https://mirohanna94.github.io/Curmudgeon/",blurb:"One old man, one umbrella, too many kids."},
