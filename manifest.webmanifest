@@ -1,7 +1,7 @@
 {
   "name": "Miro",
   "short_name": "Miro",
-  "description": "Launcher for Root, Crate, Pharmacy Update, Chill Pill, Happy Motors, MA’AT, Barhop and Curmudgeon.",
+  "description": "Launcher for Root, Crate, Pharmacy Update, Chill Pill, Happy Motors, Ma’at, Barhop and Curmudgeon.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
