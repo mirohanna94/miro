@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dental note builder</title>
-<meta name="claude:search" content="A note builder for a dentist's clinical notes. Pick a procedure such as restorative, crown and bridge or extraction, fill in anesthetic, carpules, tooth number and surfaces, then tap sticky notes to drop template text into the note and copy it into dental charting software. Includes a template editor for procedure notes, general notes, materials and a saved anesthetic list. Sample with example templates.">
+<meta name="claude:search" content="A note builder for a dentist's clinical notes. Pick a procedure such as restorative, crown and bridge or extraction, fill in anesthetic, carpules, tooth number and surfaces, then tap sticky notes to drop template text into the note and copy it into dental charting software. Includes a template editor for procedure notes, general notes, materials and a saved anesthetic list. Notes save on the device for 30 days in a saved notes tab.">
 <meta name="description" content="Pick a procedure, tap the stickies, copy the note.">
 <meta name="theme-color" content="#0d7c86">
 <meta property="og:type" content="website">
@@ -58,6 +58,7 @@ h1{font-family:var(--display);font-size:22px;font-weight:600;margin:0;letter-spa
 h2{font-family:var(--display);font-size:16px;font-weight:600;margin:0;text-wrap:balance}
 .tabs{display:flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
 .tabs a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+@media (max-width:480px){.tabs{width:100%}.tabs a{flex:1 1 auto;text-align:center;padding:8px 6px;font-size:13.5px}}
 .tabs a[aria-current="page"]{background:var(--surface);color:var(--ink)}
 .banner{color:var(--muted);font-size:13px;margin:0;border-left:3px solid var(--accent);padding-left:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -121,10 +122,12 @@ textarea{resize:vertical;min-height:44px}
     <h1><i class="logo" aria-hidden="true"></i>Dental note builder</h1>
     <nav class="tabs" aria-label="Views">
       <a href="#write" id="tab-write">Write note</a>
+      <a href="#notes" id="tab-notes">Saved notes</a>
       <a href="#templates" id="tab-templates">Edit stickies &amp; lists</a>
     </nav>
   </header>
-  <p class="banner">Sample with example wording, to be replaced with the real templates. Nothing about the patient is saved; only the templates and anesthetic list are kept on this device.</p>
+  <p class="banner">Sample with example wording, to be replaced with the real templates. Everything is kept on this device only. Saved notes delete themselves after 30 days.</p>
+  <p class="banner" id="save-warn" style="border-color:var(--danger);color:var(--danger)" role="alert" hidden>This browser is not letting the app save. Edits and notes will be lost when the page closes. Check that you are not in a private window.</p>
 
   <!-- WRITE -->
   <main id="view-write" class="cols">
@@ -155,6 +158,7 @@ textarea{resize:vertical;min-height:44px}
       <section class="panel">
         <div class="row"><h2>Finished note</h2><span class="status" id="status" role="status"></span></div>
         <pre class="note" id="note"></pre>
+        <span class="hint" id="saved-at"></span>
         <div class="row"><button class="btn" data-act="clear">Clear for next patient</button><button class="btn pri" data-act="copy">Copy note</button></div>
       </section>
     </div>
@@ -168,6 +172,9 @@ textarea{resize:vertical;min-height:44px}
       </section>
     </aside>
   </main>
+
+  <!-- SAVED NOTES -->
+  <main id="view-notes" class="col" hidden></main>
 
   <!-- TEMPLATES -->
   <main id="view-templates" class="col" hidden></main>
@@ -214,16 +221,50 @@ function defaults(){return{
 }}
 
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.procedures&&d.procedures.length)return d}catch(e){}return defaults()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function put(k,v){let ok=true;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){ok=false}$('save-warn').hidden=ok;return ok}
+function save(){return put(KEY,data)}
+/* ask the browser not to clear this app's storage when space runs low */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
+/* saved notes: kept on this device for 30 days after the last change */
+const NKEY='dental-note-builder.notes.v1',KEEP=30*864e5;
+function readNotes(){let a=[];try{a=JSON.parse(localStorage.getItem(NKEY))||[]}catch(e){}
+  if(!Array.isArray(a))a=[];const live=a.filter(n=>n&&n.at>Date.now()-KEEP);if(live.length!==a.length)put(NKEY,live);return live}
 
 let data=load();
 const proc=id=>data.procedures.find(p=>p.id===id);
 function fresh(pid){const p=proc(pid)||data.procedures[0];
-  return{proc:p.id,initials:'',med:'none',medText:'',anes:'',carp:1,tooth:'',surfaces:[],materials:[],picked:p.notes.filter(n=>n.auto).map(n=>n.id),next:'',extra:''}}
+  return{id:uid(),proc:p.id,initials:'',med:'none',medText:'',anes:'',carp:1,tooth:'',surfaces:[],materials:[],picked:p.notes.filter(n=>n.auto).map(n=>n.id),next:'',extra:''}}
 let draft=fresh();
 let edProc=data.procedures[0].id;
 let editing=false,view='write',addingProc=false;
 const $=id=>document.getElementById(id);
+
+/* ---------- saved notes ---------- */
+function autosave(){
+  const p=proc(draft.proc),auto=p.notes.filter(n=>n.auto).map(n=>n.id).sort().join();
+  const used=['initials','tooth','anes','medText','next','extra'].some(k=>draft[k].trim())||draft.surfaces.length||draft.materials.length||draft.picked.slice().sort().join()!==auto;
+  const all=readNotes(),old=all.find(n=>n.id===draft.id);
+  if(!used&&!old)return;
+  const rec={id:draft.id,at:Date.now(),initials:draft.initials.trim(),procName:p.name,text:buildNote(),draft:JSON.parse(JSON.stringify(draft))};
+  if(old&&old.text===rec.text&&JSON.stringify(old.draft)===JSON.stringify(rec.draft))return;
+  if(put(NKEY,[rec].concat(all.filter(n=>n.id!==draft.id))))$('saved-at').textContent='Saved on this device';
+}
+function renderNotes(){
+  const all=readNotes().sort((a,b)=>b.at-a.at);
+  $('view-notes').innerHTML=`<section class="panel"><h2>Saved notes</h2><p class="hint">Notes save by themselves as you write. Each one is deleted 30 days after its last change.</p>
+  ${all.length?all.map(n=>{const left=Math.max(1,Math.ceil((n.at+KEEP-Date.now())/864e5));
+    return `<div class="ncard" data-nid="${esc(n.id)}"><div class="row"><h2>${esc((n.initials||'No initials').toUpperCase())} - ${esc(n.procName)}</h2><span class="hint">${esc(new Date(n.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}, ${left} day${left===1?'':'s'} left</span></div>
+    <pre class="note" style="min-height:0">${esc(n.text)}</pre>
+    <div class="row"><button class="btn sm del" data-act="n-del">Delete</button><span class="chips">${n.draft&&proc(n.draft.proc)?'<button class="btn sm" data-act="n-open">Open and edit</button>':''}<button class="btn sm pri" data-act="n-copy">Copy</button></span></div></div>`}).join(''):'<p class="hint">Nothing saved yet. Start a note and it will show up here.</p>'}</section>`;
+}
+$('view-notes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const c=b.closest('[data-nid]'),n=readNotes().find(x=>x.id===c.dataset.nid);if(!n){renderNotes();return}
+  if(b.dataset.act==='n-del'){if(!armed(b))return;put(NKEY,readNotes().filter(x=>x.id!==n.id));if(draft.id===n.id){draft=fresh(draft.proc);syncForm();$('saved-at').textContent=''}renderNotes()}
+  else if(b.dataset.act==='n-open'){draft=Object.assign(fresh(n.draft.proc),n.draft);syncForm();view='write';setHash();route()}
+  else{const pre=c.querySelector('pre'),pick=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'};
+    try{navigator.clipboard.writeText(n.text).then(()=>{b.textContent='Copied';setTimeout(()=>{if(b.isConnected)b.textContent='Copy'},2000)},pick)}catch(err){pick()}}
+});
 
 /* ---------- write view ---------- */
 function buildNote(){
@@ -288,7 +329,7 @@ $('view-write').addEventListener('input',e=>{
   else if(e.target.id==='f-carp'){draft.carp=e.target.value===''?0:Number(e.target.value)}
   else return;
   if(e.target.id==='f-tooth')renderWrite();
-  $('note').textContent=buildNote();
+  $('note').textContent=buildNote();autosave();
 });
 $('f-anes').addEventListener('change',()=>{rememberAnes();renderWrite()});
 $('view-write').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={'new-proc':'save-proc','new-mat-w':'add-mat-w'}[e.target.id];if(m){e.preventDefault();document.querySelector(`[data-act="${m}"]`).click()}});
@@ -313,13 +354,13 @@ $('view-write').addEventListener('click',e=>{
   else if(a==='toggle-edit')editing=!editing;
   else if(a==='add-note'){const n=N('','');(b.dataset.scope==='gen'?data.general:proc(draft.proc).notes).push(n);save();focusId='t-'+n.id}
   else if(a==='del-note'){if(!armed(b))return;const f=findNote(b);f.list.splice(f.list.indexOf(f.n),1);save()}
-  else if(a==='clear'){draft=fresh(draft.proc);syncForm();status('Cleared')}
+  else if(a==='clear'){draft=fresh(draft.proc);syncForm();$('saved-at').textContent='';status('Ready for the next patient')}
   else if(a==='copy'){
     rememberAnes();const text=buildNote();
     const fallback=()=>{const r=document.createRange();r.selectNodeContents($('note'));const s=getSelection();s.removeAllRanges();s.addRange(r);status('Selected. Press Ctrl+C to copy')};
     try{navigator.clipboard.writeText(text).then(()=>status('Copied'),fallback)}catch(err){fallback()}
   }
-  renderWrite();
+  renderWrite();if(a!=='clear'&&a!=='toggle-edit')autosave();
   if(focusId&&$(focusId))$(focusId).focus();
 });
 
@@ -357,8 +398,27 @@ function renderTemplates(){
     <h2>Saved anesthetics</h2>
     <p class="hint">Anything typed into the anesthetic box is saved here. Fix a spelling or remove one.</p>
     <div class="alist">${data.anesthetics.map((a,i)=>`<div><input type="text" id="an-${i}" data-k="anes" data-i="${i}" value="${esc(a)}" aria-label="Anesthetic ${i+1}"><button class="btn sm del" data-act="del-anes" data-i="${i}">Remove</button></div>`).join('')}</div>
-  </section>`;
+  </section>
+  <section class="panel">
+    <h2>Backup</h2>
+    <p class="hint">Your edits save on their own and stay on this device. They are lost if the browser's site data is cleared, so keep a backup file. Loading it on another phone or computer copies your setup there. Patient notes are not included.</p>
+    <div class="chips"><button class="btn" data-act="backup">Download backup</button><button class="btn" data-act="restore">Load a backup</button></div>
+    <input type="file" id="restore-file" accept=".json,application/json" aria-label="Backup file" hidden>
+    <span class="status" id="bk-status" role="status">${esc(bkMsg)}</span>
+  </section>`;bkMsg='';
 }
+let bkMsg='';
+function cleanData(d){ // accept only a well-formed backup
+  if(!d||!Array.isArray(d.procedures)||!d.procedures.length||!Array.isArray(d.general)||!Array.isArray(d.anesthetics))return null;
+  const str=v=>typeof v==='string'?v:'',id=v=>/^[a-z0-9]{1,20}$/i.test(v)?v:uid();
+  const strs=a=>(Array.isArray(a)?a:[]).map(str).filter(Boolean),notes=a=>(Array.isArray(a)?a:[]).filter(Boolean).map(n=>({id:id(n.id),title:str(n.title),text:str(n.text),auto:!!n.auto}));
+  return{procedures:d.procedures.filter(Boolean).map(p=>({id:id(p.id),name:str(p.name)||'Untitled',surfaces:!!p.surfaces,materials:strs(p.materials),notes:notes(p.notes)})),general:notes(d.general),anesthetics:strs(d.anesthetics)};
+}
+$('view-templates').addEventListener('change',e=>{
+  if(e.target.id!=='restore-file'||!e.target.files[0])return;
+  e.target.files[0].text().then(t=>{let d=null;try{d=cleanData(JSON.parse(t))}catch(err){}
+    if(d){data=d;bkMsg=save()?'Backup loaded':'Backup loaded, but this browser could not save it'}else bkMsg='That file is not a backup from this app. Nothing was changed.';renderTemplates()});
+});
 const findNote=el=>{const c=el.closest('.ncard');if(!c)return null;const list=c.dataset.scope==='gen'?data.general:proc(view==='templates'?edProc:draft.proc).notes;return{list,n:list.find(x=>x.id===c.dataset.id)}};
 
 $('view-templates').addEventListener('input',e=>{
@@ -379,6 +439,8 @@ function armed(b){ // two taps to delete
 
 $('view-templates').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,p=proc(edProc);let focusId;
+  if(a==='backup'){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='dental-notes-backup.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);return}
+  if(a==='restore'){$('restore-file').click();return}
   if(a==='ed-proc')edProc=b.dataset.id;
   else if(a==='add-proc'){const np={id:uid(),name:'New procedure',surfaces:false,materials:[],notes:[]};data.procedures.push(np);edProc=np.id;focusId='p-name'}
   else if(a==='del-proc'){if(!armed(b))return;data.procedures=data.procedures.filter(x=>x.id!==edProc);edProc=data.procedures[0].id}
@@ -394,9 +456,9 @@ $('view-templates').addEventListener('click',e=>{
 /* ---------- routing ---------- */
 function route(){
   const t=view==='templates';
-  $('view-write').hidden=t;$('view-templates').hidden=!t;
-  $('tab-write').toggleAttribute('aria-current',false);$('tab-templates').toggleAttribute('aria-current',false);
-  $(t?'tab-templates':'tab-write').setAttribute('aria-current','page');
+  ['write','notes','templates'].forEach(v=>{$('view-'+v).hidden=v!==view;$('tab-'+v).removeAttribute('aria-current')});
+  $('tab-'+view).setAttribute('aria-current','page');
+  if(view==='notes'){renderNotes();return}
   if(t){editing=false;$('st-proc').innerHTML='';$('st-gen').innerHTML='';renderTemplates()}
   else{ // templates may have changed
     $('view-templates').innerHTML='';
@@ -406,10 +468,13 @@ function route(){
     renderWrite();
   }
 }
-const fromHash=()=>{view=location.hash==='#templates'?'templates':'write'};
+const fromHash=()=>{view={'#templates':'templates','#notes':'notes'}[location.hash]||'write'};
+function setHash(){try{history.replaceState(null,'','#'+view)}catch(err){}}
+/* the app open in a second window: take its edits instead of overwriting them */
+addEventListener('storage',e=>{if(e.key===KEY){const el=document.activeElement;data=load();if(!(view==='templates'&&el&&el.matches('input,textarea')))route()}else if(e.key===NKEY&&view==='notes')renderNotes()});
 addEventListener('hashchange',()=>{fromHash();route()});
 document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
-  view=a.id==='tab-templates'?'templates':'write';try{history.replaceState(null,'','#'+view)}catch(err){}route()});
+  view=a.id.slice(4);setHash();route()});
 fromHash();
 syncForm();route();
 </script>
