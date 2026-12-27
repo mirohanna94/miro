@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dental note builder</title>
+<meta name="claude:search" content="A note builder for a dentist's clinical notes. Pick a procedure such as restorative, crown and bridge or extraction, fill in anesthetic, carpules, tooth number and surfaces, then tap sticky notes to drop template text into the note and copy it into dental charting software. Includes a template editor for procedure notes, general notes, materials and a saved anesthetic list. Sample with example templates.">
+<meta name="description" content="Pick a procedure, tap the stickies, copy the note.">
+<meta name="theme-color" content="#0d7c86">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dental note builder">
+<meta property="og:description" content="Pick a procedure, tap the stickies, copy the note.">
+<meta property="og:url" content="https://mirohanna94.github.io/miro/dental/">
+<meta property="og:image" content="https://mirohanna94.github.io/miro/dental/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dental Notes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: form and finished note on the left, a board of sticky notes on the side; stacks to one column on a phone. */
+:root{
+  --bg:#eef3f3; --surface:#ffffff; --ink:#12262b; --muted:#56696d; --line:#d3dfe0;
+  --accent:#0d7c86; --accent-ink:#ffffff; --chip:#e3ecec;
+  --sticky:#bdeedd; --sticky2:#fbc9d2; --sticky-ink:#10302b; --danger:#b3372f;
+  --tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c-1.6 0-2.6-1.2-4.6-1.2C4.6 3 3 5.2 3 8c0 2.6 1 4 1.5 6.600.5 2.700.7 6.400 2.300 6.400 1.900 0 1.600-5.500 3.700-5.500h3c2.100 0 1.800 5.500 3.700 5.500 1.600 0 1.800-3.700 2.300-6.400C20 12 21 10.600 21 8c0-2.800-1.600-5-4.400-5-2 0-3 1.200-4.600 1.200z'/%3E%3C/svg%3E");
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1719; --surface:#162326; --ink:#e4eeee; --muted:#93a9ac; --line:#2a3c40;
+  --accent:#4cc3cc; --accent-ink:#06252a; --chip:#20312f;
+  --sticky:#8ed9c2; --sticky2:#eaa9b7; --sticky-ink:#0a2420; --danger:#ff8a7f; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1719; --surface:#162326; --ink:#e4eeee; --muted:#93a9ac; --line:#2a3c40;
+  --accent:#4cc3cc; --accent-ink:#06252a; --chip:#20312f;
+  --sticky:#8ed9c2; --sticky2:#eaa9b7; --sticky-ink:#0a2420; --danger:#ff8a7f; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath fill='%232aa0a8' fill-opacity='.08' transform='translate(8 6) rotate(-12 12 12)' d='M12 4.2c-1.6 0-2.6-1.2-4.6-1.2C4.6 3 3 5.2 3 8c0 2.6 1 4 1.5 6.600.5 2.700.7 6.400 2.300 6.400 1.900 0 1.600-5.500 3.700-5.500h3c2.100 0 1.800 5.500 3.700 5.500 1.600 0 1.800-3.700 2.300-6.400C20 12 21 10.600 21 8c0-2.800-1.600-5-4.400-5-2 0-3 1.200-4.600 1.200z'/%3E%3Cpath fill='%232aa0a8' fill-opacity='.08' transform='translate(44 42) rotate(14 12 12)' d='M12 4.2c-1.6 0-2.6-1.2-4.6-1.2C4.6 3 3 5.2 3 8c0 2.6 1 4 1.5 6.600.5 2.700.7 6.400 2.300 6.400 1.900 0 1.600-5.500 3.700-5.500h3c2.100 0 1.800 5.500 3.700 5.500 1.600 0 1.800-3.700 2.300-6.400C20 12 21 10.600 21 8c0-2.800-1.600-5-4.400-5-2 0-3 1.200-4.600 1.200z'/%3E%3C/svg%3E");color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+h1{display:flex;align-items:center;gap:8px}
+.logo{width:28px;height:28px;flex:none;background:var(--accent);-webkit-mask:var(--tooth) center/contain no-repeat;mask:var(--tooth) center/contain no-repeat}
+.tmap{display:grid;grid-template:". t ." 40px "l c r" 40px ". b ." 40px / 44px 44px 44px;gap:4px}
+.fdi{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.fdi .chip{min-width:0;padding:7px 0;font-size:13px;border-radius:6px;text-align:center}
+@media (min-width:620px){.fdi{grid-template-columns:repeat(16,minmax(0,1fr))}.fdi .chip:nth-child(16n+9){margin-left:5px}}
+#st-proc,#st-gen{display:flex;flex-direction:column;gap:10px}
+.tmap .chip{min-width:0;padding:0;border-radius:6px}
+#surfs{align-items:center;gap:14px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--display);font-size:16px;font-weight:600;margin:0;text-wrap:balance}
+.tabs{display:flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.tabs a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink)}
+.banner{color:var(--muted);font-size:13px;margin:0;border-left:3px solid var(--accent);padding-left:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:900px){ .cols{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)} }
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lab{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;min-height:44px}
+:is(input,textarea,button,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:500}
+.chip.sq{border-radius:8px;min-width:40px;font-family:var(--mono)}
+.procs .chip{padding:9px 16px;font-weight:500;border-radius:10px}
+.step{display:flex;gap:6px;align-items:center}
+.step input{text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:500;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.del{color:var(--danger);border-color:transparent;background:none}
+.btn.del[data-armed]{border-color:var(--danger)}
+.step .btn{width:40px;padding:9px 0;flex:none}
+
+/* sticky board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sticky{font:inherit;text-align:left;color:var(--sticky-ink);background:var(--sticky);border:0;border-radius:2px 2px 14px 2px;padding:12px 12px 14px;min-height:104px;cursor:pointer;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 10px -6px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px;transition:transform .12s}
+.sticky:nth-child(odd){transform:rotate(-.7deg)} .sticky:nth-child(even){transform:rotate(.6deg)}
+.sticky.gen{background:var(--sticky2)}
+.sticky b{font-family:var(--display);font-size:14.5px;font-weight:600;padding-right:22px}
+.sticky span{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sticky[aria-pressed="true"]{transform:none;outline:2.5px solid var(--ink);outline-offset:1px;box-shadow:none}
+.sticky::after{content:"";position:absolute;top:8px;right:8px;width:22px;height:22px;background:var(--sticky-ink);opacity:.16;-webkit-mask:var(--tooth) center/contain no-repeat;mask:var(--tooth) center/contain no-repeat}
+.sticky[aria-pressed="true"]::after{opacity:1}
+.sticky.gen[aria-pressed="true"]::after{color:var(--sticky2)}
+@media (prefers-reduced-motion:reduce){.sticky{transition:none}}
+.hint{color:var(--muted);font-size:13px;margin:0}
+
+.note{font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:14px;margin:0;min-height:120px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.status{color:var(--accent);font-size:13px;font-weight:500}
+
+/* editor */
+.ncard{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;border-left:5px solid var(--sticky)}
+.ncard.gen{border-left-color:var(--sticky2)}
+.ncard input[type=text]{font-weight:600}
+.chk{display:flex;gap:7px;align-items:center;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mat{display:inline-flex;align-items:center;gap:2px;background:var(--chip);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px}
+.mat button{font:inherit;border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 8px;border-radius:999px}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0}
+.alist{display:flex;flex-direction:column;gap:8px}.alist div{display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1><i class="logo" aria-hidden="true"></i>Dental note builder</h1>
+    <nav class="tabs" aria-label="Views">
+      <a href="#write" id="tab-write">Write note</a>
+      <a href="#templates" id="tab-templates">Edit stickies &amp; lists</a>
+    </nav>
+  </header>
+  <p class="banner">Sample with example wording, to be replaced with the real templates. Nothing about the patient is saved; only the templates and anesthetic list are kept on this device.</p>
+
+  <!-- WRITE -->
+  <main id="view-write" class="cols">
+    <div class="col">
+      <section class="panel">
+        <div class="field"><span class="lab">Procedure</span><div class="chips procs" id="procs"></div>
+          <div class="addrow" id="proc-add" hidden><input type="text" id="new-proc" autocomplete="off" placeholder="Name of the new procedure" aria-label="Name of the new procedure"><button class="btn" data-act="save-proc">Add</button></div></div>
+        <div class="grid2">
+          <div class="field"><label class="lab" for="f-initials">Patient initials</label><input type="text" id="f-initials" maxlength="6" autocomplete="off" placeholder="e.g. A.B."></div>
+          <div class="field"><label class="lab" for="f-tooth">Tooth number (FDI)</label><input type="text" id="f-tooth" inputmode="numeric" autocomplete="off" placeholder="e.g. 36"></div>
+        </div>
+        <div class="field"><span class="lab">Or tap a tooth</span><div class="fdi" id="fdi"></div></div>
+        <div class="field" id="surf-field"><span class="lab">Surfaces</span><div class="chips" id="surfs"></div></div>
+        <div class="grid2">
+          <div class="field"><label class="lab" for="f-anes">Anesthetic</label><input type="text" id="f-anes" autocomplete="off" placeholder="Type one, or tap a saved one"></div>
+          <div class="field"><label class="lab" for="f-carp">Carpules</label>
+            <div class="step"><button class="btn" data-act="carp" data-d="-0.5" aria-label="Fewer carpules">−</button><input type="number" id="f-carp" min="0" step="0.5"><button class="btn" data-act="carp" data-d="0.5" aria-label="More carpules">+</button></div></div>
+        </div>
+        <div class="chips" id="anes-chips" aria-label="Saved anesthetics"></div>
+        <div class="field"><span class="lab">Materials used</span><div class="chips" id="mats"></div>
+          <div class="addrow"><input type="text" id="new-mat-w" autocomplete="off" placeholder="Add a material to this procedure" aria-label="Add a material to this procedure"><button class="btn" data-act="add-mat-w">Add</button></div></div>
+        <div class="field"><span class="lab">Medical history</span>
+          <div class="chips"><button class="chip" data-act="med" data-v="none">No changes</button><button class="chip" data-act="med" data-v="changed">Changes</button></div>
+          <input type="text" id="f-med" autocomplete="off" placeholder="What changed" hidden></div>
+        <div class="field"><label class="lab" for="f-next">Next visit</label><input type="text" id="f-next" autocomplete="off" placeholder="e.g. Restorative 46 DO, 40 min"></div>
+        <div class="field"><label class="lab" for="f-extra">Anything else</label><textarea id="f-extra" rows="2" placeholder="Free text added to the end of the note"></textarea></div>
+      </section>
+      <section class="panel">
+        <div class="row"><h2>Finished note</h2><span class="status" id="status" role="status"></span></div>
+        <pre class="note" id="note"></pre>
+        <div class="row"><button class="btn" data-act="clear">Clear for next patient</button><button class="btn pri" data-act="copy">Copy note</button></div>
+      </section>
+    </div>
+    <aside class="col">
+      <section class="panel">
+        <div class="row"><h2 id="st-title"></h2><button class="btn sm" data-act="toggle-edit" id="st-edit"></button></div>
+        <div id="st-proc"></div>
+        <h2>General</h2>
+        <div id="st-gen"></div>
+        <p class="hint" id="st-hint"></p>
+      </section>
+    </aside>
+  </main>
+
+  <!-- TEMPLATES -->
+  <main id="view-templates" class="col" hidden></main>
+</div>
+
+<script>
+const KEY='dental-note-builder.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=(title,text,auto)=>({id:uid(),title,text,auto:!!auto});
+const SURF=['M','O','I','D','B','F','L'];
+const FDI=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+
+function defaults(){return{
+  procedures:[
+    {id:'resto',name:'Restorative',surfaces:true,
+     materials:['Etch','Bond','Composite A2','Composite A3','Flowable','Liner','Matrix band'],
+     notes:[N('Consent','Reviewed treatment, risks, benefits and alternatives. Pt consented.',true),
+            N('Isolation','Rubber dam isolation.'),
+            N('Caries removed','Caries removed, no pulp exposure.'),
+            N('Etch, bond, fill','Etched, bonded, composite placed in increments and light cured.'),
+            N('Occlusion','Occlusion checked and adjusted. Polished.'),
+            N('Deep lesion','Deep lesion, liner placed. Pt advised of possible sensitivity.')]},
+    {id:'crown',name:'Crown & bridge',surfaces:false,
+     materials:['Retraction cord','PVS impression','Bis-acryl temporary','Temporary cement','Resin cement'],
+     notes:[N('Consent','Reviewed treatment, risks, benefits and alternatives. Pt consented.',true),
+            N('Prep','Tooth prepared for full coverage crown.'),
+            N('Impression','Final impression and bite registration taken. Shade selected.'),
+            N('Temporary','Temporary crown made and cemented with temporary cement.'),
+            N('Cementation','Crown tried in, contacts and occlusion verified, cemented.')]},
+    {id:'ext',name:'Extraction',surfaces:false,
+     materials:['Gauze','Hemostatic sponge','Sutures'],
+     notes:[N('Consent','Reviewed treatment, risks, benefits and alternatives. Pt consented.',true),
+            N('Simple','Simple extraction, tooth elevated and delivered intact.'),
+            N('Surgical','Surgical extraction: flap raised, tooth sectioned and removed.'),
+            N('Hemostasis','Hemostasis achieved, gauze placed.'),
+            N('Sutures','Sutures placed.')]}
+  ],
+  general:[N('Tolerated well','Pt tolerated procedure well.'),
+           N('Post-op instructions','Post-op instructions given.'),
+           N('Numbness','Advised pt to avoid chewing until anesthetic wears off.'),
+           N('No complications','No complications.')],
+  anesthetics:['2% lidocaine 1:100,000 epi','4% articaine 1:100,000 epi','3% mepivacaine plain']
+}}
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.procedures&&d.procedures.length)return d}catch(e){}return defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+
+let data=load();
+const proc=id=>data.procedures.find(p=>p.id===id);
+function fresh(pid){const p=proc(pid)||data.procedures[0];
+  return{proc:p.id,initials:'',med:'none',medText:'',anes:'',carp:1,tooth:'',surfaces:[],materials:[],picked:p.notes.filter(n=>n.auto).map(n=>n.id),next:'',extra:''}}
+let draft=fresh();
+let edProc=data.procedures[0].id;
+let editing=false,view='write',addingProc=false;
+const $=id=>document.getElementById(id);
+
+/* ---------- write view ---------- */
+function buildNote(){
+  const p=proc(draft.proc),L=[];
+  if(draft.initials.trim())L.push('Pt: '+draft.initials.trim());
+  L.push('Med hx: '+(draft.med==='none'?'No changes.':('Updated. '+draft.medText.trim()).trim()));
+  let head='Procedure: '+p.name;
+  if(draft.tooth.trim()){head+=', tooth '+draft.tooth.trim();
+    const s=SURF.filter(x=>draft.surfaces.includes(x)).join('');if(p.surfaces&&s)head+=' '+s}
+  L.push(head);
+  if(draft.anes.trim())L.push('Anesthetic: '+draft.carp+(Number(draft.carp)===1?' carpule ':' carpules ')+draft.anes.trim());
+  if(draft.materials.length)L.push('Materials: '+draft.materials.join(', '));
+  const all=p.notes.concat(data.general);
+  draft.picked.forEach(id=>{const n=all.find(x=>x.id===id);if(n&&n.text.trim())L.push(n.text.trim())});
+  if(draft.extra.trim())L.push(draft.extra.trim());
+  if(draft.next.trim())L.push('Next visit: '+draft.next.trim());
+  return L.join('\n');
+}
+const chip=(label,on,attrs,cls='')=>`<button class="chip ${cls}" aria-pressed="${on}" ${attrs}>${esc(label)}</button>`;
+const sticky=(n,gen)=>`<button class="sticky${gen?' gen':''}" aria-pressed="${draft.picked.includes(n.id)}" data-act="pick" data-id="${n.id}"><b>${esc(n.title||'Untitled')}</b><span>${esc(n.text)}</span></button>`;
+
+function renderWrite(){
+  const p=proc(draft.proc);
+  $('procs').innerHTML=data.procedures.map(x=>chip(x.name,x.id===p.id,`data-act="proc" data-id="${x.id}"`)).join('')+'<button class="chip" style="background:none;border:1px dashed var(--muted)" data-act="add-proc-w">+ Add procedure</button>';
+  $('proc-add').hidden=!addingProc;
+  $('surf-field').hidden=!p.surfaces;
+  $('fdi').innerHTML=FDI.map(t=>chip(t,draft.tooth.trim()===String(t),`data-act="tooth" data-v="${t}"`,'sq')).join('');
+  const m=/^([1-8])([1-8])$/.exec(draft.tooth.trim());let q=m?+m[1]:0;const n=m?+m[2]:8;if(q>4)q-=4;
+  const ant=!!m&&n<=3,upper=q<3,mesR=q===1||q===4,out=ant?'F':'B';
+  const lin='L';
+  const pos={t:upper?out:lin,l:mesR?'D':'M',c:ant?'I':'O',r:mesR?'M':'D',b:upper?lin:out};
+  const sc=(s,area)=>chip(s,draft.surfaces.includes(s),`data-act="surf" data-v="${s}"${area?` style="grid-area:${area}"`:''}`,'sq');
+  $('surfs').innerHTML=`<div class="tmap">${Object.keys(pos).map(k=>sc(pos[k],k)).join('')}</div><div class="chips">${(ant?['B','O']:['I','F']).map(s=>sc(s)).join('')}</div><span class="hint">${m?'Laid out for tooth '+m[0]+', mesial toward the midline.':'Enter a tooth and the diagram turns to match it.'}</span>`;
+  $('anes-chips').innerHTML=data.anesthetics.map(a=>chip(a,a===draft.anes,`data-act="anes" data-v="${esc(a)}"`)).join('');
+  $('mats').innerHTML=p.materials.length?p.materials.map(m=>chip(m,draft.materials.includes(m),`data-act="mat" data-v="${esc(m)}"`)).join(''):'<span class="hint">None yet. Add the first one below.</span>';
+  document.querySelectorAll('[data-act="med"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===draft.med));
+  $('f-med').hidden=draft.med==='none';
+  $('st-title').textContent='For '+p.name.toLowerCase();
+  $('st-edit').textContent=editing?'Done':'Edit / add stickies';$('st-edit').classList.toggle('pri',editing);
+  const grp=(list,scope)=>editing?`<div class="cards">${list.map(x=>noteCard(x,scope)).join('')}</div><div><button class="btn sm" data-act="add-note" data-scope="${scope}">+ Add sticky</button></div>`
+    :`<div class="board">${list.map(x=>sticky(x,scope==='gen')).join('')||'<p class="hint">None yet. Use Edit / add stickies.</p>'}</div>`;
+  $('st-proc').innerHTML=grp(p.notes,'proc');$('st-gen').innerHTML=grp(data.general,'gen');
+  $('st-hint').textContent=editing?'Changes save as you type. Press Done to go back to tapping.':'Tap a sticky to add its text to the note. Tap again to take it out.';
+  $('note').textContent=buildNote();
+}
+function syncForm(){
+  $('f-initials').value=draft.initials;$('f-tooth').value=draft.tooth;$('f-anes').value=draft.anes;
+  $('f-carp').value=draft.carp;$('f-med').value=draft.medText;$('f-next').value=draft.next;$('f-extra').value=draft.extra;
+}
+const toggle=(arr,v)=>{const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1)};
+function rememberAnes(){
+  const v=draft.anes.trim();if(!v)return;
+  if(!data.anesthetics.some(a=>a.toLowerCase()===v.toLowerCase())){data.anesthetics.push(v);save()}
+}
+let stT;function status(msg){$('status').textContent=msg;clearTimeout(stT);stT=setTimeout(()=>$('status').textContent='',2500)}
+
+const FIELDS={'f-initials':'initials','f-tooth':'tooth','f-anes':'anes','f-med':'medText','f-next':'next','f-extra':'extra'};
+$('view-write').addEventListener('input',e=>{
+  if(e.target.closest('.ncard')){const t=e.target,f=findNote(t);if(f&&f.n){f.n[t.dataset.k]=t.dataset.k==='auto'?t.checked:t.value;save();$('note').textContent=buildNote()}return}
+  const k=FIELDS[e.target.id];
+  if(k){draft[k]=e.target.value}
+  else if(e.target.id==='f-carp'){draft.carp=e.target.value===''?0:Number(e.target.value)}
+  else return;
+  if(e.target.id==='f-tooth')renderWrite();
+  $('note').textContent=buildNote();
+});
+$('f-anes').addEventListener('change',()=>{rememberAnes();renderWrite()});
+$('view-write').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={'new-proc':'save-proc','new-mat-w':'add-mat-w'}[e.target.id];if(m){e.preventDefault();document.querySelector(`[data-act="${m}"]`).click()}});
+
+$('view-write').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;let focusId;
+  if(a==='proc'){
+    const keepGen=draft.picked.filter(id=>data.general.some(n=>n.id===id));
+    const p=proc(b.dataset.id);draft.proc=p.id;draft.surfaces=[];draft.materials=[];
+    draft.picked=p.notes.filter(n=>n.auto).map(n=>n.id).concat(keepGen);
+  }
+  else if(a==='surf')toggle(draft.surfaces,b.dataset.v);
+  else if(a==='mat')toggle(draft.materials,b.dataset.v);
+  else if(a==='pick')toggle(draft.picked,b.dataset.id);
+  else if(a==='anes'){draft.anes=draft.anes===b.dataset.v?'':b.dataset.v;$('f-anes').value=draft.anes}
+  else if(a==='med'){draft.med=b.dataset.v}
+  else if(a==='carp'){draft.carp=Math.max(0,Number(draft.carp||0)+Number(b.dataset.d));$('f-carp').value=draft.carp}
+  else if(a==='add-proc-w'){addingProc=!addingProc;focusId='new-proc'}
+  else if(a==='save-proc'){const v=$('new-proc').value.trim();if(!v){focusId='new-proc'}else{const np={id:uid(),name:v,surfaces:false,materials:[],notes:[]};data.procedures.push(np);save();$('new-proc').value='';addingProc=false;draft.proc=np.id;draft.surfaces=[];draft.materials=[];draft.picked=draft.picked.filter(id=>data.general.some(n=>n.id===id))}}
+  else if(a==='add-mat-w'){const v=$('new-mat-w').value.trim(),p=proc(draft.proc);if(v){if(!p.materials.includes(v)){p.materials.push(v);save()}if(!draft.materials.includes(v))draft.materials.push(v);$('new-mat-w').value=''}}
+  else if(a==='tooth'){draft.tooth=draft.tooth.trim()===b.dataset.v?'':b.dataset.v;$('f-tooth').value=draft.tooth}
+  else if(a==='toggle-edit')editing=!editing;
+  else if(a==='add-note'){const n=N('','');(b.dataset.scope==='gen'?data.general:proc(draft.proc).notes).push(n);save();focusId='t-'+n.id}
+  else if(a==='del-note'){if(!armed(b))return;const f=findNote(b);f.list.splice(f.list.indexOf(f.n),1);save()}
+  else if(a==='clear'){draft=fresh(draft.proc);syncForm();status('Cleared')}
+  else if(a==='copy'){
+    rememberAnes();const text=buildNote();
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents($('note'));const s=getSelection();s.removeAllRanges();s.addRange(r);status('Selected. Press Ctrl+C to copy')};
+    try{navigator.clipboard.writeText(text).then(()=>status('Copied'),fallback)}catch(err){fallback()}
+  }
+  renderWrite();
+  if(focusId&&$(focusId))$(focusId).focus();
+});
+
+/* ---------- templates view ---------- */
+function noteCard(n,scope){return `<div class="ncard${scope==='gen'?' gen':''}" data-id="${n.id}" data-scope="${scope}">
+  <input type="text" id="t-${n.id}" data-k="title" value="${esc(n.title)}" placeholder="Label on the sticky" aria-label="Sticky label">
+  <textarea id="x-${n.id}" data-k="text" rows="3" placeholder="Text that goes into the note" aria-label="Note text">${esc(n.text)}</textarea>
+  <div class="row">${scope==='proc'?`<label class="chk"><input type="checkbox" id="a-${n.id}" data-k="auto" ${n.auto?'checked':''}> Add to every note automatically</label>`:'<span></span>'}
+  <button class="btn sm del" data-act="del-note">Remove</button></div></div>`}
+
+function renderTemplates(){
+  if(!proc(edProc))edProc=data.procedures[0].id;
+  const p=proc(edProc);
+  $('view-templates').innerHTML=`
+  <section class="panel">
+    <div class="row"><h2>Procedures</h2><button class="btn sm" data-act="add-proc">+ Add procedure</button></div>
+    <div class="chips procs">${data.procedures.map(x=>chip(x.name||'Untitled',x.id===p.id,`data-act="ed-proc" data-id="${x.id}"`)).join('')}</div>
+    <div class="grid2">
+      <div class="field"><label class="lab" for="p-name">Procedure name</label><input type="text" id="p-name" data-k="pname" value="${esc(p.name)}"></div>
+      <div class="field"><span class="lab">Options</span><label class="chk"><input type="checkbox" id="p-surf" data-k="psurf" ${p.surfaces?'checked':''}> Ask for tooth surfaces</label></div>
+    </div>
+    <div class="field"><span class="lab">Materials for this procedure</span>
+      <div class="chips">${p.materials.map((m,i)=>`<span class="mat">${esc(m)}<button data-act="del-mat" data-i="${i}" aria-label="Remove ${esc(m)}">✕</button></span>`).join('')}</div>
+      <div class="addrow"><input type="text" id="new-mat" placeholder="Add a material" aria-label="Add a material"><button class="btn" data-act="add-mat">Add</button></div></div>
+    <div class="row"><span class="lab">Notes that come up with this procedure</span><button class="btn sm" data-act="add-note" data-scope="proc">+ Add note</button></div>
+    <div class="cards">${p.notes.map(n=>noteCard(n,'proc')).join('')}</div>
+    ${data.procedures.length>1?`<div><button class="btn sm del" data-act="del-proc">Delete this procedure</button></div>`:''}
+  </section>
+  <section class="panel">
+    <div class="row"><h2>General notes</h2><button class="btn sm" data-act="add-note" data-scope="gen">+ Add note</button></div>
+    <p class="hint">These show up with every procedure.</p>
+    <div class="cards">${data.general.map(n=>noteCard(n,'gen')).join('')}</div>
+  </section>
+  <section class="panel">
+    <h2>Saved anesthetics</h2>
+    <p class="hint">Anything typed into the anesthetic box is saved here. Fix a spelling or remove one.</p>
+    <div class="alist">${data.anesthetics.map((a,i)=>`<div><input type="text" id="an-${i}" data-k="anes" data-i="${i}" value="${esc(a)}" aria-label="Anesthetic ${i+1}"><button class="btn sm del" data-act="del-anes" data-i="${i}">Remove</button></div>`).join('')}</div>
+  </section>`;
+}
+const findNote=el=>{const c=el.closest('.ncard');if(!c)return null;const list=c.dataset.scope==='gen'?data.general:proc(view==='templates'?edProc:draft.proc).notes;return{list,n:list.find(x=>x.id===c.dataset.id)}};
+
+$('view-templates').addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.k;if(!k)return;
+  if(k==='pname')proc(edProc).name=t.value;
+  else if(k==='psurf')proc(edProc).surfaces=t.checked;
+  else if(k==='anes')data.anesthetics[+t.dataset.i]=t.value;
+  else{const f=findNote(t);if(!f||!f.n)return;f.n[k]=k==='auto'?t.checked:t.value}
+  save();
+});
+$('view-templates').addEventListener('change',e=>{if(e.target.dataset.k==='pname')renderTemplates()});
+$('view-templates').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='new-mat'){e.preventDefault();addMat()}});
+function addMat(){const v=$('new-mat').value.trim();if(!v)return;const p=proc(edProc);if(!p.materials.includes(v))p.materials.push(v);save();renderTemplates();$('new-mat').focus()}
+function armed(b){ // two taps to delete
+  if(b.dataset.armed)return true;
+  b.dataset.armed='1';b.dataset.label=b.textContent;b.textContent='Tap again to confirm';
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.label}},3000);return false}
+
+$('view-templates').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,p=proc(edProc);let focusId;
+  if(a==='ed-proc')edProc=b.dataset.id;
+  else if(a==='add-proc'){const np={id:uid(),name:'New procedure',surfaces:false,materials:[],notes:[]};data.procedures.push(np);edProc=np.id;focusId='p-name'}
+  else if(a==='del-proc'){if(!armed(b))return;data.procedures=data.procedures.filter(x=>x.id!==edProc);edProc=data.procedures[0].id}
+  else if(a==='add-mat'){addMat();return}
+  else if(a==='del-mat')p.materials.splice(+b.dataset.i,1);
+  else if(a==='add-note'){const n=N('','');(b.dataset.scope==='gen'?data.general:p.notes).push(n);focusId='t-'+n.id}
+  else if(a==='del-note'){if(!armed(b))return;const f=findNote(b);f.list.splice(f.list.indexOf(f.n),1)}
+  else if(a==='del-anes'){if(!armed(b))return;data.anesthetics.splice(+b.dataset.i,1)}
+  save();renderTemplates();
+  if(focusId&&$(focusId)){$(focusId).focus();$(focusId).select&&$(focusId).select()}
+});
+
+/* ---------- routing ---------- */
+function route(){
+  const t=view==='templates';
+  $('view-write').hidden=t;$('view-templates').hidden=!t;
+  $('tab-write').toggleAttribute('aria-current',false);$('tab-templates').toggleAttribute('aria-current',false);
+  $(t?'tab-templates':'tab-write').setAttribute('aria-current','page');
+  if(t){editing=false;$('st-proc').innerHTML='';$('st-gen').innerHTML='';renderTemplates()}
+  else{ // templates may have changed
+    $('view-templates').innerHTML='';
+    data.anesthetics=data.anesthetics.map(a=>a.trim()).filter(Boolean);save();
+    if(!proc(draft.proc))draft=fresh();
+    const p=proc(draft.proc);draft.materials=draft.materials.filter(m=>p.materials.includes(m));
+    renderWrite();
+  }
+}
+const fromHash=()=>{view=location.hash==='#templates'?'templates':'write'};
+addEventListener('hashchange',()=>{fromHash();route()});
+document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+  view=a.id==='tab-templates'?'templates':'write';try{history.replaceState(null,'','#'+view)}catch(err){}route()});
+fromHash();
+syncForm();route();
+</script>
+</body>
+</html>
