@@ -472,21 +472,22 @@ function iconSvg(name){
 /* ---------- the projects ---------- */
 const HERE=new URL(".",location.href);
 const PROJECTS=[
-  {name:"Advisers",icon:"scales",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_qcsc5j63wx.0",blurb:"Where to send the workers, and the main screen."},
-  {name:"Court",icon:"crown",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_cttzx3tb5d.0",blurb:"Audiences, gossip and spies."},
-  {name:"Your children",icon:"person",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.1",blurb:"Talks with the heirs."},
-  {name:"People",icon:"crowd",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_v4vc8xhgpc.0",blurb:"Doctors, love matches, journeys, sickness."},
-  {name:"Events",icon:"bolt",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.2",blurb:"Things that walk in on you."},
-  {name:"Cities",icon:"walls",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_5nmy9zff6y.0",blurb:"The first five, and who runs them."},
-  {name:"More cities",icon:"walls",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_v4vc8xhgpc.2",blurb:"Sais, Abydos, Edfu and Elephantine."},
-  {name:"Land and gods",icon:"ankh",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_v4vc8xhgpc.1",blurb:"Temples, offerings, nights out."},
-  {name:"River and sites",icon:"wave",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_fdzb2rzefr.0",blurb:"When the river moves, and where you build."},
-  {name:"Scribe and wine",icon:"jar",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_ptwmgqe7dk.0",blurb:"New scribes, and what wine does."},
-  {name:"Histories",icon:"book",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.3",blurb:"The stories the scribe tells."},
-  {name:"Death",icon:"feather",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.4",blurb:"The weighing of the heart."},
-  {name:"Court and death 2",icon:"crown",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_v4vc8xhgpc.3",blurb:"Newer lines for both."},
-  {name:"Everything else",icon:"talk",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.5",blurb:"Floods, places, stray lines."},
-  {name:"Real lines",icon:"quote",url:"https://claude.ai/artifact/CrrfKYzew9Qrcsmv2XbwHn#sheet-sht_pbpzpb86hw.6",blurb:"Word for word, with sources."},
+  {name:"Court",icon:"crown",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#court",blurb:"Advisers, audiences, gossip and spies."},
+  {name:"Family",icon:"person",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#family",blurb:"The children, their talks and their marriages."},
+  {name:"Events",icon:"bolt",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#happen",blurb:"Things that walk in on you."},
+  {name:"War",icon:"scales",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#war",blurb:"Raids, marches and coming home."},
+  {name:"Journeys",icon:"crowd",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#journeys",blurb:"Children sent away, and their letters."},
+  {name:"Cities",icon:"walls",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#cities",blurb:"The nine cities and who runs them."},
+  {name:"Gods",icon:"ankh",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#gods",blurb:"Temples, priests and offerings."},
+  {name:"River and sites",icon:"wave",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#river",blurb:"When the river moves, and where you build."},
+  {name:"Sickness",icon:"mortar",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#sickness",blurb:"Plagues, and the doctor."},
+  {name:"Wine",icon:"jar",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#wine",blurb:"What wine does."},
+  {name:"Histories",icon:"book",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#histories",blurb:"The stories the scribe tells."},
+  {name:"Death",icon:"feather",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#death",blurb:"The weighing of the heart."},
+  {name:"Screens",icon:"talk",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#screens",blurb:"The main screen, floods, places, stray lines."},
+  {name:"People",icon:"person",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#people",blurb:"Who everyone is, and what they like and hate."},
+  {name:"Real lines",icon:"quote",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#sources",blurb:"The old writings the words come from."},
+  {name:"To put in the game",icon:"pencil",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#changes",blurb:"Lines you have changed that aren’t in the game yet."},
   {name:"Play the game",icon:"pyramid",url:"https://mirohanna94.github.io/miro/maat/",blurb:"The live game."}
 ];
 const $=id=>document.getElementById(id);
